@@ -1,6 +1,6 @@
 /* ============================================================
    ADMIN.JS — Portal del Encargado de Crear Invitaciones
-   Auth (rol 'creator'), CRUD de invitaciones, URL + QR, CSV decorador
+   Auth (rol 'creator'), CRUD de invitaciones, URL + QR, CSV
    ============================================================ */
 
 (function () {
@@ -32,7 +32,7 @@
         document.getElementById('inviteForm')?.addEventListener('submit', handleSaveInvite);
         document.getElementById('btnCancelEdit')?.addEventListener('click', resetForm);
         document.getElementById('searchInput')?.addEventListener('input', renderInvitations);
-        document.getElementById('btnExportCsv')?.addEventListener('click', exportDecoratorCsv);
+        document.getElementById('btnExportCsv')?.addEventListener('click', exportCsv);
 
         document.getElementById('btnCopyCreatedUrl')?.addEventListener('click', () => {
             const url = document.getElementById('createdUrlInput')?.value;
@@ -61,14 +61,14 @@
         const role = await fetchMyRole();
         if (role !== 'creator') {
             await state.supabase.auth.signOut();
-            showLoginError('Este usuario no tiene permisos para crear invitaciones (rol requerido: Creador).');
+            showLoginError('Este usuario no tiene permisos para crear invitaciones.');
             showView('login');
             return;
         }
 
         state.user = session.user;
         const idLabel = document.getElementById('creatorIdentity');
-        if (idLabel) idLabel.textContent = `Conectado: ${session.user.email}`;
+        if (idLabel) idLabel.textContent = `Sesión: ${session.user.email}`;
         showView('dashboard');
         await loadInvitations();
     }
@@ -84,7 +84,7 @@
         hideLoginError();
 
         if (!state.supabase) {
-            showLoginError('Primero configura SUPABASE_URL y SUPABASE_ANON_KEY en js/supabase-config.js.');
+            showLoginError('Configura SUPABASE_URL y SUPABASE_ANON_KEY en js/supabase-config.js.');
             return;
         }
 
@@ -97,7 +97,7 @@
 
         const { error } = await state.supabase.auth.signInWithPassword({ email, password });
 
-        if (btn) { btn.disabled = false; btn.textContent = '🔐 Iniciar Sesión'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Iniciar sesión'; }
 
         if (error) {
             showLoginError('Usuario o contraseña incorrectos.');
@@ -137,7 +137,7 @@
             .order('created_at', { ascending: false });
 
         if (error) {
-            document.getElementById('inviteList').innerHTML = `<p class="alert-box alert-box--error">Error cargando invitaciones: ${window.AppSupabase.escapeHtml(error.message)}</p>`;
+            document.getElementById('inviteList').innerHTML = `<p class="p-alert p-alert--error">Error cargando invitaciones: ${window.AppSupabase.escapeHtml(error.message)}</p>`;
             return;
         }
 
@@ -203,7 +203,7 @@
         }
 
         btn.disabled = false;
-        btn.textContent = editId ? '💾 Guardar Cambios' : '✨ Registrar y Generar URL';
+        btn.textContent = editId ? 'Guardar cambios' : 'Registrar y generar URL';
 
         if (dbError) {
             errBox.textContent = dbError.message || 'No se pudo guardar la invitación.';
@@ -216,18 +216,25 @@
         await loadInvitations();
     }
 
+    /**
+     * Genera mensaje limpio en texto plano (sin emojis Unicode problemáticos en wa.me).
+     */
+    function buildWhatsAppShareUrl(invite, url) {
+        const cupoTxt = `${invite.cupo} ${invite.cupo === 1 ? 'cupo asignado' : 'cupos asignados'}`;
+        const msg = `¡Hola ${invite.full_name}! Te comparto con mucha ilusión la invitación digital a los XV años de Givana Naiad (19 de Diciembre de 2026, 8:00 PM). Tienes ${cupoTxt}. Ingresa aquí para ver tu Pase QR y confirmar tu asistencia antes del 13 de diciembre: ${url}`;
+        return `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+    }
+
     function showCreatedBanner(invite, wasEdit) {
         state.lastCreatedInvite = invite;
         const banner = document.getElementById('createdBanner');
         const url = window.AppSupabase.buildInvitationUrl(invite.token);
 
         document.getElementById('createdTitle').textContent = wasEdit
-            ? `✅ Invitación actualizada: ${invite.full_name}`
-            : `✅ Invitación creada: ${invite.full_name} (${invite.cupo} cupo/s)`;
+            ? `Invitación actualizada: ${invite.full_name}`
+            : `Invitación creada: ${invite.full_name} (${invite.cupo} cupo/s)`;
         document.getElementById('createdUrlInput').value = url;
-
-        const waMsg = `¡Hola ${invite.full_name}! ✨ Te comparto con mucha ilusión la invitación digital a los XV años de Givana Naiad (14 de Noviembre, 2026). Tienes ${invite.cupo} ${invite.cupo === 1 ? 'cupo asignado' : 'cupos asignados'}. Ingresa aquí para ver tu Pase QR y confirmar los nombres de quienes asistirán: ${url}`;
-        document.getElementById('btnShareCreatedWa').href = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+        document.getElementById('btnShareCreatedWa').href = buildWhatsAppShareUrl(invite, url);
 
         banner.classList.remove('hidden');
     }
@@ -238,8 +245,8 @@
         document.getElementById('invCupo').value = invite.cupo;
         document.getElementById('invTable').value = invite.table_name || '';
 
-        document.getElementById('formHeading').textContent = '✏ Editar Invitación';
-        document.getElementById('btnSaveInvite').textContent = '💾 Guardar Cambios';
+        document.getElementById('formHeading').textContent = 'Editar invitación';
+        document.getElementById('btnSaveInvite').textContent = 'Guardar cambios';
         document.getElementById('btnCancelEdit').classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -249,8 +256,8 @@
         document.getElementById('invFullName').value = '';
         document.getElementById('invCupo').value = '1';
         document.getElementById('invTable').value = '';
-        document.getElementById('formHeading').textContent = '✨ Nueva Invitación';
-        document.getElementById('btnSaveInvite').textContent = '✨ Registrar y Generar URL';
+        document.getElementById('formHeading').textContent = 'Nueva invitación';
+        document.getElementById('btnSaveInvite').textContent = 'Registrar y generar URL';
         document.getElementById('btnCancelEdit').classList.add('hidden');
         document.getElementById('formError').classList.add('hidden');
     }
@@ -281,14 +288,11 @@
             if (!query) return true;
             const inName = inv.full_name.toLowerCase().includes(query);
             const inTable = (inv.table_name || '').toLowerCase().includes(query);
-            const inAttendees = Array.isArray(inv.attendees) && inv.attendees.some(a =>
-                `${a.firstName} ${a.lastName}`.toLowerCase().includes(query)
-            );
-            return inName || inTable || inAttendees;
+            return inName || inTable;
         });
 
         if (filtered.length === 0) {
-            container.innerHTML = `<p class="card__text">No hay invitaciones que coincidan.</p>`;
+            container.innerHTML = `<p class="p-card__sub">No hay invitaciones que coincidan.</p>`;
             return;
         }
 
@@ -296,17 +300,9 @@
 
         filtered.forEach(inv => {
             const url = window.AppSupabase.buildInvitationUrl(inv.token);
-            const waText = `¡Hola ${inv.full_name}! ✨ Te reenvío tu invitación a los XV años de Givana Naiad (${inv.cupo} cupo/s). Abre este enlace para ver tu QR y confirmar asistencia: ${url}`;
-            const waHref = `https://wa.me/?text=${encodeURIComponent(waText)}`;
-
+            const waHref = buildWhatsAppShareUrl(inv, url);
             const rsvpBadge = getRsvpBadge(inv);
             const checkinBadge = getCheckinBadge(inv);
-
-            let attendeesHtml = '';
-            if (Array.isArray(inv.attendees) && inv.attendees.length > 0) {
-                const names = inv.attendees.map(a => esc(`${a.firstName} ${a.lastName}`)).join(' · ');
-                attendeesHtml = `<div class="invite-item__attendees"><strong>Asistentes:</strong> ${names}</div>`;
-            }
 
             const item = document.createElement('article');
             item.className = 'invite-item';
@@ -325,13 +321,12 @@
                         ${checkinBadge}
                     </div>
                 </div>
-                ${attendeesHtml}
-                <div class="invite-item__actions">
-                    <button type="button" class="btn btn--sm btn--solid act-copy">📋 Copiar URL</button>
-                    <a href="${waHref}" target="_blank" rel="noopener" class="btn btn--sm btn--whatsapp">💬 Enviar</a>
-                    <button type="button" class="btn btn--sm act-qr">🎫 QR</button>
-                    <button type="button" class="btn btn--sm act-edit">✏ Editar</button>
-                    <button type="button" class="btn btn--sm btn--danger act-del">🗑 Eliminar</button>
+                <div class="p-btn-group">
+                    <button type="button" class="p-btn p-btn--primary p-btn--sm act-copy">Copiar URL</button>
+                    <a href="${waHref}" target="_blank" rel="noopener" class="p-btn p-btn--success p-btn--sm">WhatsApp</a>
+                    <button type="button" class="p-btn p-btn--sm act-qr">Ver QR</button>
+                    <button type="button" class="p-btn p-btn--sm act-edit">Editar</button>
+                    <button type="button" class="p-btn p-btn--danger p-btn--sm act-del">Eliminar</button>
                 </div>
             `;
 
@@ -346,20 +341,20 @@
 
     function getRsvpBadge(inv) {
         if (inv.rsvp_status === 'confirmed') {
-            return `<span class="status-badge status-badge--confirmed">RSVP: ${inv.confirmed_count}/${inv.cupo}</span>`;
+            return `<span class="p-badge p-badge--success">Confirmados: ${inv.confirmed_count}/${inv.cupo}</span>`;
         }
         if (inv.rsvp_status === 'declined') {
-            return `<span class="status-badge status-badge--declined">No asiste</span>`;
+            return `<span class="p-badge p-badge--error">No asiste</span>`;
         }
-        return `<span class="status-badge status-badge--pending">RSVP pendiente</span>`;
+        return `<span class="p-badge">RSVP pendiente</span>`;
     }
 
     function getCheckinBadge(inv) {
         if (inv.checkin_status === 'approved') {
-            return `<span class="status-badge status-badge--approved">✅ Ingresó</span>`;
+            return `<span class="p-badge p-badge--success">Ingresó</span>`;
         }
         if (inv.checkin_status === 'rejected') {
-            return `<span class="status-badge status-badge--rejected">⛔ Rechazado</span>`;
+            return `<span class="p-badge p-badge--error">Rechazado</span>`;
         }
         return '';
     }
@@ -377,9 +372,9 @@
         if (typeof window.QRCode !== 'undefined') {
             new window.QRCode(qrBox, {
                 text: window.AppSupabase.buildQrPayload(invite.token),
-                width: 190,
-                height: 190,
-                colorDark: '#120b14',
+                width: 185,
+                height: 185,
+                colorDark: '#18181b',
                 colorLight: '#ffffff',
                 correctLevel: window.QRCode.CorrectLevel.H
             });
@@ -399,42 +394,24 @@
         navigator.clipboard?.writeText(text).then(() => {
             if (!btnEl) return;
             const prev = btnEl.textContent;
-            btnEl.textContent = '✅ Copiado';
+            btnEl.textContent = 'Copiado';
             setTimeout(() => { btnEl.textContent = prev; }, 1600);
         });
     }
 
-    function exportDecoratorCsv() {
-        const rows = [['Titular Invitacion', 'Nombre Asistente', 'Apellido Asistente', 'Estado RSVP', 'Cupo Total', 'Mesa', 'Observaciones', 'Estado Puerta']];
+    function exportCsv() {
+        const rows = [['Invitado', 'Cupo Asignado', 'Confirmados RSVP', 'Estado RSVP', 'Mesa', 'Observaciones', 'Estado Puerta']];
 
         state.invitations.forEach(inv => {
-            const base = [
+            rows.push([
                 inv.full_name,
-                '',
-                '',
-                inv.rsvp_status,
                 inv.cupo,
+                inv.confirmed_count,
+                inv.rsvp_status,
                 inv.table_name || '',
                 inv.dietary_notes || '',
                 inv.checkin_status
-            ];
-
-            if (Array.isArray(inv.attendees) && inv.attendees.length > 0) {
-                inv.attendees.forEach(att => {
-                    rows.push([
-                        inv.full_name,
-                        att.firstName || '',
-                        att.lastName || '',
-                        inv.rsvp_status,
-                        inv.cupo,
-                        inv.table_name || '',
-                        inv.dietary_notes || '',
-                        inv.checkin_status
-                    ]);
-                });
-            } else {
-                rows.push(base);
-            }
+            ]);
         });
 
         const csvContent = '\uFEFF' + rows
@@ -444,7 +421,7 @@
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = 'Lista-Invitados-Decorador-XV-Givana.csv';
+        link.download = 'Lista-Invitados-XV-Givana.csv';
         link.click();
     }
 

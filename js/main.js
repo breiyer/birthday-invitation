@@ -8,15 +8,13 @@
     'use strict';
 
     const CONFIG = {
-        eventDate: '2026-11-14T20:00:00',
+        eventDate: '2026-12-19T20:00:00-05:00',
         lanternCount: 14,
         starCount: 80,
         fairyLightCount: 18,
         particleCount: 24,
         revealThreshold: 0.15,
-        parallaxSpeed: 0.3,
-        whatsappNumber: '573133972380',
-        whatsappDefaultMessage: '¡Hola! Confirmo mi asistencia a los XV de Givana Naiad.'
+        parallaxSpeed: 0.3
     };
 
     const state = {
@@ -45,7 +43,6 @@
         initPersonalizedInvitation();
         initRSVPForm();
         initWishesWall();
-        updateWhatsAppButton();
         initSmoothScroll();
     });
 
@@ -506,8 +503,6 @@
         }
 
         updateStepperUI();
-        renderAttendeeInputs(inv.attendees || []);
-        updateWhatsAppButton(inv.full_name, state.selectedCupo, inv.attendees);
     }
 
     function updateQrStatusBadge(inv) {
@@ -529,7 +524,7 @@
             badge.textContent = '❌ No podrá asistir';
         } else {
             badge.classList.add('status-badge--pending');
-            badge.textContent = '⏳ Pendiente de confirmar nombres';
+            badge.textContent = '⏳ Pendiente de confirmar';
         }
     }
 
@@ -586,7 +581,7 @@
 
         ctx.fillStyle = '#e6e6fa';
         ctx.font = '20px sans-serif';
-        ctx.fillText('14 de Noviembre, 2026 • 8:00 PM', 320, 132);
+        ctx.fillText('19 de Diciembre, 2026 • 8:00 PM', 320, 132);
         ctx.fillText('AURA | Patio de Eventos', 320, 162);
 
         // Guest info
@@ -617,7 +612,7 @@
     }
 
     // ============================================================
-    // RSVP MULTI-ATTENDEE FORM
+    // RSVP FORM
     // ============================================================
     function initRSVPForm() {
         const form = document.getElementById('rsvpForm');
@@ -637,7 +632,6 @@
                 if (state.selectedCupo > 1) {
                     state.selectedCupo -= 1;
                     updateStepperUI();
-                    renderAttendeeInputs(collectCurrentAttendeeValues());
                 }
             });
         }
@@ -647,7 +641,6 @@
                 if (state.selectedCupo < state.maxCupo) {
                     state.selectedCupo += 1;
                     updateStepperUI();
-                    renderAttendeeInputs(collectCurrentAttendeeValues());
                 }
             });
         }
@@ -660,10 +653,7 @@
             });
         }
 
-        // Initial render for default demo state
         updateStepperUI();
-        renderAttendeeInputs([]);
-
         form.addEventListener('submit', handleRsvpSubmit);
     }
 
@@ -673,15 +663,12 @@
         const btnYes = document.getElementById('btnAttendYes');
         const btnNo = document.getElementById('btnAttendNo');
         const cupoGroup = document.getElementById('rsvpCupoGroup');
-        const attendeesGroup = document.getElementById('rsvpAttendeesGroup');
 
         if (hiddenInput) hiddenInput.value = status;
         if (btnYes) btnYes.setAttribute('aria-pressed', status === 'confirmed' ? 'true' : 'false');
         if (btnNo) btnNo.setAttribute('aria-pressed', status === 'declined' ? 'true' : 'false');
 
-        const showAttendees = status === 'confirmed';
-        if (cupoGroup) cupoGroup.style.display = showAttendees ? 'block' : 'none';
-        if (attendeesGroup) attendeesGroup.style.display = showAttendees ? 'block' : 'none';
+        if (cupoGroup) cupoGroup.style.display = status === 'confirmed' ? 'block' : 'none';
     }
 
     function updateStepperUI() {
@@ -694,38 +681,6 @@
         }
         if (btnMinus) btnMinus.disabled = state.selectedCupo <= 1;
         if (btnPlus) btnPlus.disabled = state.selectedCupo >= state.maxCupo;
-    }
-
-    function collectCurrentAttendeeValues() {
-        const rows = document.querySelectorAll('#attendeesList .attendee-row');
-        return Array.from(rows).map(row => ({
-            firstName: row.querySelector('.att-first')?.value || '',
-            lastName: row.querySelector('.att-last')?.value || ''
-        }));
-    }
-
-    function renderAttendeeInputs(existingList) {
-        const container = document.getElementById('attendeesList');
-        if (!container) return;
-
-        container.innerHTML = '';
-        for (let i = 0; i < state.selectedCupo; i++) {
-            const existing = existingList[i] || {};
-            const row = document.createElement('div');
-            row.className = 'attendee-row';
-            row.innerHTML = `
-                <span class="attendee-row__title">Asistente ${i + 1}</span>
-                <div class="attendee-row__fields">
-                    <input type="text" class="att-first" placeholder="Nombre" required>
-                    <input type="text" class="att-last" placeholder="Apellido" required>
-                </div>
-            `;
-            const firstInput = row.querySelector('.att-first');
-            const lastInput = row.querySelector('.att-last');
-            if (firstInput) firstInput.value = existing.firstName || '';
-            if (lastInput) lastInput.value = existing.lastName || '';
-            container.appendChild(row);
-        }
     }
 
     async function handleRsvpSubmit(e) {
@@ -741,27 +696,8 @@
         if (errorBox) errorBox.style.display = 'none';
 
         const isConfirmed = state.attendStatus === 'confirmed';
-        let attendees = [];
-
-        if (isConfirmed) {
-            attendees = collectCurrentAttendeeValues().map(a => ({
-                firstName: a.firstName.trim(),
-                lastName: a.lastName.trim()
-            }));
-
-            const missing = attendees.some(a => !a.firstName || !a.lastName);
-            if (missing) {
-                if (errorBox) {
-                    errorBox.textContent = 'Por favor escribe el nombre y apellido de cada asistente para el listado de mesas.';
-                    errorBox.style.display = 'block';
-                }
-                return;
-            }
-        }
-
         const dietaryNotes = dietEl ? dietEl.value.trim() : '';
 
-        // If linked to Supabase personal invitation, persist in database
         if (state.inviteToken && state.supabase) {
             if (submitBtn) {
                 submitBtn.disabled = true;
@@ -772,7 +708,7 @@
                 p_token: state.inviteToken,
                 p_status: state.attendStatus,
                 p_confirmed_count: isConfirmed ? state.selectedCupo : 0,
-                p_attendees: attendees,
+                p_attendees: [],
                 p_dietary_notes: dietaryNotes
             });
 
@@ -791,42 +727,17 @@
 
             state.invitation = data;
             updateQrStatusBadge(data);
-            updateWhatsAppButton(data.full_name, data.confirmed_count, data.attendees);
             if (successText) {
                 successText.textContent = isConfirmed
                     ? `¡Confirmados ${data.confirmed_count} cupo(s) para ${data.full_name}! Tu Pase QR ya está listo.`
                     : `Hemos registrado que no podrás asistir. ¡Muchas gracias por avisarnos!`;
             }
-        } else {
-            const guestName = document.getElementById('rsvpName')?.value.trim() || 'Invitado';
-            updateWhatsAppButton(guestName, isConfirmed ? state.selectedCupo : 0, attendees);
-            if (successText) {
-                successText.textContent = 'Tu confirmación se preparó correctamente (vista demo). Puedes enviarla también por WhatsApp.';
-            }
+        } else if (successText) {
+            successText.textContent = 'Tu confirmación se ha registrado en la vista demo. ¡Muchas gracias!';
         }
 
         form.style.display = 'none';
         if (successMsg) successMsg.classList.add('show');
-    }
-
-    // ============================================================
-    // WHATSAPP BUTTON
-    // ============================================================
-    function updateWhatsAppButton(guestName, count, attendees) {
-        const waBtn = document.getElementById('whatsappBtn');
-        if (!waBtn) return;
-
-        let msg = CONFIG.whatsappDefaultMessage;
-        if (guestName) {
-            const namesText = Array.isArray(attendees) && attendees.length > 0
-                ? ` Asistentes: ${attendees.map(a => `${a.firstName} ${a.lastName}`).join(', ')}.`
-                : '';
-            msg = count > 0
-                ? `¡Hola! Confirmo asistencia a los XV de Givana Naiad. Invitación: ${guestName} (${count} cupo/s).${namesText}`
-                : `¡Hola! Lamentablemente no podremos asistir a los XV de Givana Naiad. Invitación: ${guestName}.`;
-        }
-
-        waBtn.href = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
     }
 
     // ============================================================

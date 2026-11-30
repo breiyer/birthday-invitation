@@ -3,51 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0d0811">
-    <title>Gestión de Invitaciones — XV Años Givana Naiad</title>
+    <meta name="theme-color" content="#f4f4f5">
+    <title>Gestión de Invitaciones</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/portal.css">
 </head>
 <body class="portal-page">
 
     <!-- ============================================================
-         LOGIN VIEW (Usuario Creador de Invitaciones)
+         LOGIN VIEW
          ============================================================ -->
     <main class="portal-shell" id="loginView">
         <div class="login-wrapper">
-            <div class="card login-card">
-                <span class="card__icon">👑</span>
-                <h1 class="font-cursive" style="font-size: 2.4rem; margin-bottom: 4px;">Panel de Invitaciones</h1>
-                <p class="card__text" style="margin-bottom: 20px;">
-                    Acceso exclusivo para el encargado de crear y administrar las invitaciones.
-                </p>
+            <div class="p-card login-card" style="text-align: center;">
+                <div class="login-badge" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <h1 class="p-card__title" style="font-size: 1.25rem;">Panel de Invitaciones</h1>
+                <p class="p-card__sub">Acceso exclusivo para crear y administrar invitaciones.</p>
 
-                <div class="alert-box alert-box--warn hidden" id="configWarning">
-                    <strong>Configuración pendiente:</strong> Agrega tu <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> en <code>js/supabase-config.js</code>.
+                <div class="p-alert p-alert--warn hidden" id="configWarning">
+                    <strong>Configuración pendiente:</strong> Agrega tus credenciales en <code>js/supabase-config.js</code>.
                 </div>
 
-                <form class="rsvp-form" id="loginForm" style="margin-top: 16px; padding: 20px;">
-                    <div class="form-group">
-                        <label for="loginUser">Usuario o Correo</label>
-                        <input type="text" id="loginUser" placeholder="Ej: creador" autocomplete="username" required>
+                <form class="p-form" id="loginForm" style="text-align: left;">
+                    <div class="p-field">
+                        <label for="loginUser">Usuario o correo</label>
+                        <input type="text" class="p-input" id="loginUser" placeholder="creador" autocomplete="username" required>
                     </div>
-                    <div class="form-group">
+                    <div class="p-field">
                         <label for="loginPass">Contraseña</label>
-                        <input type="password" id="loginPass" placeholder="Tu contraseña" autocomplete="current-password" required>
+                        <input type="password" class="p-input" id="loginPass" placeholder="••••••••" autocomplete="current-password" required>
                     </div>
-                    <div class="alert-box alert-box--error hidden" id="loginError"></div>
-                    <button type="submit" class="btn btn--solid" id="btnLoginSubmit">
-                        🔐 Iniciar Sesión
+                    <div class="p-alert p-alert--error hidden" id="loginError"></div>
+                    <button type="submit" class="p-btn p-btn--primary p-btn--lg" id="btnLoginSubmit" style="width: 100%;">
+                        Iniciar sesión
                     </button>
                 </form>
 
-                <p style="margin-top: 18px; font-size: 0.8rem; color: var(--text-dim);">
-                    <a href="index.html" style="color: var(--primary-gold-light); text-decoration: underline;">← Volver a la invitación</a>
+                <p style="margin-top: 18px; font-size: 0.8rem; color: var(--p-text-muted);">
+                    <a href="index.html" style="color: var(--p-text-secondary); text-decoration: underline;">Volver a la invitación</a>
                 </p>
             </div>
         </div>
@@ -55,121 +57,119 @@
 
 
     <!-- ============================================================
-         DASHBOARD VIEW (Creator Authenticated)
+         DASHBOARD VIEW
          ============================================================ -->
     <main class="portal-shell hidden" id="dashboardView">
         <header class="portal-header">
             <div>
-                <h1 class="portal-header__title">Invitaciones — Givana Naiad</h1>
-                <p class="portal-header__sub" id="creatorIdentity">Encargado de Invitaciones</p>
+                <h1 class="portal-header__title">Gestión de Invitaciones</h1>
+                <p class="portal-header__sub" id="creatorIdentity">Administrador</p>
             </div>
             <div class="portal-header__actions">
-                <button type="button" class="btn btn--sm" id="btnExportCsv">📥 Lista Decorador (CSV)</button>
-                <a href="index.html" target="_blank" rel="noopener" class="btn btn--sm">👁 Ver Tarjeta</a>
-                <button type="button" class="btn btn--danger btn--sm" id="btnLogout">Cerrar Sesión</button>
+                <button type="button" class="p-btn p-btn--sm" id="btnExportCsv">Exportar CSV</button>
+                <a href="index.html" target="_blank" rel="noopener" class="p-btn p-btn--sm">Ver tarjeta</a>
+                <button type="button" class="p-btn p-btn--danger p-btn--sm" id="btnLogout">Cerrar sesión</button>
             </div>
         </header>
 
         <!-- KPIs -->
-        <section class="kpi-grid" aria-label="Resumen de invitaciones">
+        <section class="kpi-grid" aria-label="Resumen">
             <div class="kpi-card">
                 <div class="kpi-card__value" id="kpiTotalInvites">0</div>
                 <div class="kpi-card__label">Invitaciones</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-card__value" id="kpiTotalCupos">0</div>
-                <div class="kpi-card__label">Cupos Emitidos</div>
+                <div class="kpi-card__label">Cupos emitidos</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-card__value" id="kpiConfirmedCupos">0</div>
-                <div class="kpi-card__label">Confirmados (RSVP)</div>
+                <div class="kpi-card__label">Confirmados</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-card__value" id="kpiCheckedIn">0</div>
-                <div class="kpi-card__label">Ingresos en Puerta</div>
+                <div class="kpi-card__label">Ingresos en puerta</div>
             </div>
         </section>
 
         <div class="portal-grid">
-            <!-- Crear / Editar Invitación -->
-            <section class="card panel-card">
-                <h2 class="panel-card__heading" id="formHeading">✨ Nueva Invitación</h2>
-                <form class="rsvp-form" id="inviteForm" style="margin-top: 0; padding: 0; background: none; border: none; box-shadow: none;">
+            <!-- Crear / Editar -->
+            <section class="p-card">
+                <h2 class="p-card__title" id="formHeading">Nueva invitación</h2>
+                <p class="p-card__sub">Registra un invitado y genera su enlace único con QR.</p>
+
+                <form class="p-form" id="inviteForm">
                     <input type="hidden" id="editInviteId" value="">
 
-                    <div class="form-group">
-                        <label for="invFullName">Nombre completo del invitado</label>
-                        <input type="text" id="invFullName" placeholder="Ej: Familia Gómez Pérez" required>
+                    <div class="p-field">
+                        <label for="invFullName">Nombre completo</label>
+                        <input type="text" class="p-input" id="invFullName" placeholder="Ej: Familia Gómez Pérez" required>
                     </div>
 
-                    <div class="form-group">
+                    <div class="p-field">
                         <label for="invCupo">Cupo (cantidad de personas)</label>
-                        <input type="number" id="invCupo" min="1" max="20" value="1" required>
+                        <input type="number" class="p-input" id="invCupo" min="1" max="20" value="1" required>
                     </div>
 
-                    <div class="form-group">
-                        <label for="invTable">Mesa para decorador (opcional)</label>
-                        <input type="text" id="invTable" placeholder="Ej: Mesa 4">
+                    <div class="p-field">
+                        <label for="invTable">Mesa (opcional)</label>
+                        <input type="text" class="p-input" id="invTable" placeholder="Ej: Mesa 4">
                     </div>
 
-                    <div class="alert-box alert-box--error hidden" id="formError"></div>
+                    <div class="p-alert p-alert--error hidden" id="formError"></div>
 
-                    <button type="submit" class="btn btn--solid" id="btnSaveInvite">
-                        ✨ Registrar y Generar URL
+                    <button type="submit" class="p-btn p-btn--primary" id="btnSaveInvite" style="width: 100%;">
+                        Registrar y generar URL
                     </button>
-                    <button type="button" class="btn btn--sm hidden" id="btnCancelEdit" style="width: 100%;">
-                        Cancelar Edición
+                    <button type="button" class="p-btn p-btn--sm hidden" id="btnCancelEdit" style="width: 100%;">
+                        Cancelar edición
                     </button>
                 </form>
 
-                <!-- Resultado de URL generada -->
-                <div class="alert-box alert-box--success hidden" id="createdBanner" style="margin-top: 18px;">
-                    <p style="font-weight: 600; margin-bottom: 6px;" id="createdTitle">✅ ¡Invitación lista!</p>
-                    <input type="text" id="createdUrlInput" readonly
-                           style="width: 100%; padding: 9px 10px; border-radius: 8px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 0.78rem; margin-bottom: 10px;">
-                    <div class="btn-group" style="justify-content: flex-start; margin-top: 4px;">
-                        <button type="button" class="btn btn--sm btn--solid" id="btnCopyCreatedUrl">📋 Copiar URL</button>
-                        <a href="#" target="_blank" rel="noopener" class="btn btn--sm btn--whatsapp" id="btnShareCreatedWa">💬 WhatsApp</a>
-                        <button type="button" class="btn btn--sm" id="btnViewCreatedQr">🎫 Ver QR</button>
+                <!-- Resultado -->
+                <div class="p-alert p-alert--success hidden" id="createdBanner">
+                    <p style="font-weight: 600; margin-bottom: 8px;" id="createdTitle">Invitación creada</p>
+                    <input type="text" class="p-input" id="createdUrlInput" readonly style="font-size: 0.78rem; margin-bottom: 10px;">
+                    <div class="p-btn-group">
+                        <button type="button" class="p-btn p-btn--primary p-btn--sm" id="btnCopyCreatedUrl">Copiar URL</button>
+                        <a href="#" target="_blank" rel="noopener" class="p-btn p-btn--success p-btn--sm" id="btnShareCreatedWa">WhatsApp</a>
+                        <button type="button" class="p-btn p-btn--sm" id="btnViewCreatedQr">Ver QR</button>
                     </div>
                 </div>
             </section>
 
-            <!-- Listado de invitaciones -->
-            <section class="card panel-card">
+            <!-- Listado -->
+            <section class="p-card">
                 <div class="portal-toolbar">
-                    <h2 class="panel-card__heading" style="margin-bottom: 0;">Invitaciones Creadas</h2>
-                    <input type="search" class="portal-search" id="searchInput" placeholder="Buscar por nombre o asistente...">
+                    <h2 class="p-card__title">Invitaciones creadas</h2>
+                    <input type="search" class="p-input" id="searchInput" placeholder="Buscar por nombre o mesa..." style="max-width: 260px;">
                 </div>
 
                 <div class="invite-list" id="inviteList">
-                    <p class="card__text">Cargando invitaciones...</p>
+                    <p class="p-card__sub">Cargando invitaciones...</p>
                 </div>
             </section>
         </div>
     </main>
 
-    <!-- Modal para visualizar/descargar QR desde Admin -->
+    <!-- Modal QR -->
     <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="modalGuestName">
-        <div class="card modal-card">
-            <h3 class="card__title" id="modalGuestName">Invitado</h3>
-            <p class="card__text" id="modalGuestCupo"></p>
-            <div class="qr-frame" style="margin: 16px auto;">
+        <div class="p-card modal-card">
+            <h3 class="p-card__title" id="modalGuestName">Invitado</h3>
+            <p class="p-card__sub" id="modalGuestCupo"></p>
+            <div class="p-qr-frame">
                 <div id="modalQrContainer"></div>
             </div>
-            <p class="card__text" style="font-size: 0.78rem; word-break: break-all; margin-bottom: 14px;" id="modalInviteUrl"></p>
-            <div class="btn-group">
-                <button type="button" class="btn btn--solid btn--sm" id="btnModalCopyUrl">📋 Copiar URL</button>
-                <button type="button" class="btn btn--sm" id="btnCloseModal">Cerrar</button>
+            <p class="p-card__sub" style="font-size: 0.76rem; word-break: break-all; margin-bottom: 14px;" id="modalInviteUrl"></p>
+            <div class="p-btn-group" style="justify-content: center;">
+                <button type="button" class="p-btn p-btn--primary p-btn--sm" id="btnModalCopyUrl">Copiar URL</button>
+                <button type="button" class="p-btn p-btn--sm" id="btnCloseModal">Cerrar</button>
             </div>
         </div>
     </div>
 
-    <!-- Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
-    <!-- App Scripts -->
     <script src="js/supabase-config.js"></script>
     <script src="js/admin.js"></script>
 </body>

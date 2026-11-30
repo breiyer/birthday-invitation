@@ -485,13 +485,16 @@ button {
 
 .cover__name {
     font-family: var(--font-cursive);
-    font-size: clamp(3.5rem, 10vw, 7rem);
+    font-size: clamp(2.85rem, 11vw, 6.5rem);
     color: var(--primary-gold);
-    line-height: 1.1;
+    line-height: 1.25;
+    display: inline-block;
+    max-width: 100%;
+    padding: 0.1em 0.38em;
     text-shadow:
         0 2px 20px rgba(212, 175, 55, 0.4),
         0 4px 40px rgba(212, 175, 55, 0.15);
-    margin: 10px 0;
+    margin: 6px auto;
 }
 
 .cover__date {

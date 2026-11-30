@@ -155,7 +155,7 @@ CREATE OR REPLACE FUNCTION public.submit_rsvp(
     p_token text,
     p_status text,
     p_confirmed_count integer,
-    p_attendees jsonb,
+    p_attendees jsonb DEFAULT '[]'::jsonb,
     p_dietary_notes text DEFAULT ''
 )
 RETURNS jsonb
@@ -192,21 +192,18 @@ BEGIN
             RAISE EXCEPTION 'La cantidad de asistentes (%) excede el cupo asignado (%)', p_confirmed_count, v_inv.cupo;
         END IF;
 
-        IF p_attendees IS NULL OR jsonb_typeof(p_attendees) <> 'array' OR jsonb_array_length(p_attendees) <> p_confirmed_count THEN
-            RAISE EXCEPTION 'Debe ingresar nombre y apellido de cada asistente confirmado';
+        IF p_attendees IS NOT NULL AND jsonb_typeof(p_attendees) = 'array' AND jsonb_array_length(p_attendees) > 0 THEN
+            FOR v_item IN SELECT * FROM jsonb_array_elements(p_attendees)
+            LOOP
+                v_first := trim(COALESCE(v_item->>'firstName', ''));
+                v_last  := trim(COALESCE(v_item->>'lastName', ''));
+                IF char_length(v_first) > 0 OR char_length(v_last) > 0 THEN
+                    v_clean_attendees := v_clean_attendees || jsonb_build_array(
+                        jsonb_build_object('firstName', v_first, 'lastName', v_last)
+                    );
+                END IF;
+            END LOOP;
         END IF;
-
-        FOR v_item IN SELECT * FROM jsonb_array_elements(p_attendees)
-        LOOP
-            v_first := trim(COALESCE(v_item->>'firstName', ''));
-            v_last  := trim(COALESCE(v_item->>'lastName', ''));
-            IF char_length(v_first) < 1 OR char_length(v_last) < 1 THEN
-                RAISE EXCEPTION 'Todos los asistentes deben tener nombre y apellido';
-            END IF;
-            v_clean_attendees := v_clean_attendees || jsonb_build_array(
-                jsonb_build_object('firstName', v_first, 'lastName', v_last)
-            );
-        END LOOP;
 
         UPDATE public.invitations
         SET rsvp_status = 'confirmed',

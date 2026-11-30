@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="description" content="Invitación digital a los XV años de Givana Naiad Milian Amaya — 14 de Noviembre 2026">
+    <meta name="description" content="Invitación digital a los XV años de Givana Naiad Milian Amaya — 19 de Diciembre 2026">
     <meta name="theme-color" content="#0d0811">
     <title>Mis XV Años — Givana Naiad ✨</title>
 
@@ -125,7 +125,7 @@
             </p>
 
             <p class="cover__date cover-fade-in">
-                14 de Noviembre, 2026 • 8:00 PM
+                19 de Diciembre, 2026 • 8:00 PM
             </p>
 
             <div class="divider--ornament" style="margin: 20px auto;">
@@ -219,7 +219,7 @@
                             ⬇ Guardar Pase QR
                         </button>
                         <a href="#rsvp" class="btn btn--sm">
-                            ✍ Confirmar Nombres
+                            ✍ Confirmar Asistencia
                         </a>
                     </div>
                 </div>
@@ -267,46 +267,25 @@
 
 
     <!-- ============================================================
-         SECCIÓN 4: CEREMONIA + RECEPCIÓN
+         SECCIÓN 4: RECEPCIÓN
          ============================================================ -->
-    <section class="section evento" id="evento">
+    <section class="section section--short evento" id="evento">
         <div class="section__content" style="max-width: 760px;">
             <span class="deco-icon float-gentle reveal">🏮</span>
 
-            <h2 class="section__title reveal reveal-delay-1">Itinerario</h2>
+            <h2 class="section__title reveal reveal-delay-1">Lugar y Hora</h2>
             <div class="divider reveal reveal-delay-2"></div>
 
             <div class="cards-row">
-                <!-- Ceremonia -->
-                <div class="card reveal-left reveal-delay-2">
-                    <span class="card__icon">⛪</span>
-                    <h3 class="card__title">Ceremonia Religiosa</h3>
-                    <p class="card__time">6:00 PM</p>
-                    <p class="card__text" style="font-weight: 500; color: var(--text-light);">
-                        Iglesia El Carmen
-                    </p>
-                    <p class="card__text" style="font-size: 0.85rem; opacity: 0.85;">
-                        Cl. 13 # 21-54, Maicao, La Guajira
-                    </p>
-                    <div class="btn-group">
-                        <a href="https://maps.app.goo.gl/nhgHDHuSyukRdibZA" target="_blank" rel="noopener" class="btn btn--sm">
-                            📍 Google Maps
-                        </a>
-                        <a href="https://waze.com/ul?ll=11.3765394,-72.2476211&navigate=yes" target="_blank" rel="noopener" class="btn btn--sm">
-                            🗺️ Waze
-                        </a>
-                    </div>
-                </div>
-
                 <!-- Recepción -->
-                <div class="card reveal-right reveal-delay-3">
+                <div class="card card--featured reveal-scale reveal-delay-3">
                     <span class="card__icon">🎉</span>
                     <h3 class="card__title">Recepción</h3>
                     <p class="card__time">8:00 PM</p>
-                    <p class="card__text" style="font-weight: 500; color: var(--text-light);">
+                    <p class="card__text" style="font-weight: 500; color: var(--text-light); font-size: 1.05rem;">
                         AURA | Patio de Eventos
                     </p>
-                    <p class="card__text" style="font-size: 0.85rem; opacity: 0.85;">
+                    <p class="card__text" style="font-size: 0.9rem; opacity: 0.85; margin-top: 4px;">
                         Calle 9 # 29-80 · Frente al parque<br>
                         Maicao, La Guajira
                     </p>
@@ -482,7 +461,7 @@
 
 
     <!-- ============================================================
-         SECCIÓN 8: RSVP — FORMULARIO PERSONALIZADO + WHATSAPP
+         SECCIÓN 8: RSVP — CONFIRMACIÓN DE ASISTENCIA
          ============================================================ -->
     <section class="section rsvp" id="rsvp">
         <div class="section__content">
@@ -492,10 +471,10 @@
             <div class="divider reveal reveal-delay-2"></div>
 
             <p class="section__text reveal reveal-delay-2" id="rsvpSubtitle">
-                Tu confirmación es muy importante para ubicar tu mesa y preparar tu recepción.
+                Tu confirmación es muy importante para nosotros y nos ayuda a preparar tu recepción.
             </p>
             <p class="section__text reveal reveal-delay-2" style="font-size: 0.88rem; color: #f5e6a3; margin-top: -4px; margin-bottom: 8px;">
-                ✦ Favor confirmar antes del 10 de Noviembre de 2026 (4 días antes del evento) ✦
+                ✦ Favor confirmar antes del 13 de Diciembre de 2026 (6 días antes del evento) ✦
             </p>
 
             <!-- Formulario RSVP -->
@@ -536,12 +515,6 @@
                     </div>
                 </div>
 
-                <!-- Nombres y apellidos de cada asistente (para lista del decorador) -->
-                <div class="form-group" id="rsvpAttendeesGroup">
-                    <label>Nombre y Apellido de cada asistente (para ubicación en mesa)</label>
-                    <div class="attendees-list" id="attendeesList"></div>
-                </div>
-
                 <div class="form-group">
                     <label for="rsvpDiet">Observaciones o alergias (opcional)</label>
                     <textarea id="rsvpDiet" name="restricciones" placeholder="Alergias alimenticias o notas..." rows="2"></textarea>
@@ -564,13 +537,6 @@
                     <a href="#paseDigital" class="btn btn--solid btn--sm" id="btnGoToQr" style="display: none;">🎫 Ver mi Pase QR</a>
                 </div>
             </div>
-
-            <p class="rsvp-divider reveal reveal-delay-4">— o confirma directamente por WhatsApp —</p>
-
-            <a href="#" id="whatsappBtn" target="_blank" rel="noopener"
-               class="btn btn--whatsapp btn-glow reveal reveal-delay-5">
-                💬 Confirmar por WhatsApp
-            </a>
         </div>
     </section>
 

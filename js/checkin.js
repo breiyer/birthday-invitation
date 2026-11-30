@@ -48,13 +48,13 @@
         const { data: role, error } = await state.supabase.rpc('get_my_role');
         if (error || role !== 'verifier') {
             await state.supabase.auth.signOut();
-            showLoginError('Este usuario no corresponde al verificador de puerta (rol requerido: Verificador).');
+            showLoginError('Este usuario no corresponde al verificador de puerta.');
             showView('login');
             return;
         }
 
         state.user = session.user;
-        document.getElementById('verifierIdentity').textContent = `Conectado: ${session.user.email}`;
+        document.getElementById('verifierIdentity').textContent = `Sesión: ${session.user.email}`;
         showView('scanner');
     }
 
@@ -63,7 +63,7 @@
         hideLoginError();
 
         if (!state.supabase) {
-            showLoginError('Primero configura SUPABASE_URL y SUPABASE_ANON_KEY en js/supabase-config.js.');
+            showLoginError('Configura SUPABASE_URL y SUPABASE_ANON_KEY en js/supabase-config.js.');
             return;
         }
 
@@ -78,7 +78,7 @@
         const { error } = await state.supabase.auth.signInWithPassword({ email, password });
 
         btn.disabled = false;
-        btn.textContent = '🔐 Iniciar Sesión';
+        btn.textContent = 'Iniciar sesión';
 
         if (error) {
             showLoginError('Usuario o contraseña incorrectos.');
@@ -116,8 +116,9 @@
     // QR SCANNER
     // ============================================================
     async function startScanner() {
-        const readerEl = document.getElementById('qrReader');
+        const stageEl = document.getElementById('scannerStage');
         const camErr = document.getElementById('cameraError');
+        const liveBadge = document.getElementById('liveIndicator');
         camErr?.classList.add('hidden');
 
         if (typeof window.Html5Qrcode === 'undefined') {
@@ -126,7 +127,7 @@
             return;
         }
 
-        readerEl.classList.remove('hidden');
+        stageEl.classList.remove('hidden');
         if (!state.scanner) {
             state.scanner = new window.Html5Qrcode('qrReader');
         }
@@ -136,14 +137,16 @@
                 { facingMode: 'environment' },
                 { fps: 10, qrbox: { width: 230, height: 230 } },
                 onQrDecoded,
-                () => { /* Ignorar lecturas vacías por frame */ }
+                () => { /* Ignorar lecturas vacías */ }
             );
             state.isScanning = true;
+            liveBadge?.classList.remove('hidden');
             document.getElementById('btnStartScan').classList.add('hidden');
             document.getElementById('btnStopScan').classList.remove('hidden');
         } catch (err) {
-            readerEl.classList.add('hidden');
-            camErr.textContent = 'No se pudo acceder a la cámara. Verifica los permisos del navegador o usa el campo manual.';
+            stageEl.classList.add('hidden');
+            liveBadge?.classList.add('hidden');
+            camErr.textContent = 'No se pudo acceder a la cámara. Verifica los permisos del navegador o usa el ingreso manual.';
             camErr.classList.remove('hidden');
         }
     }
@@ -155,7 +158,8 @@
             } catch (_) { /* ignore */ }
         }
         state.isScanning = false;
-        document.getElementById('qrReader')?.classList.add('hidden');
+        document.getElementById('scannerStage')?.classList.add('hidden');
+        document.getElementById('liveIndicator')?.classList.add('hidden');
         document.getElementById('btnStartScan')?.classList.remove('hidden');
         document.getElementById('btnStopScan')?.classList.add('hidden');
     }
@@ -173,7 +177,6 @@
         const raw = document.getElementById('manualCodeInput')?.value.trim();
         if (!raw) return;
 
-        // Permitir también pegar un token directo si coincide con formato hex/alphanumeric
         const directToken = /^[a-zA-Z0-9_-]{6,64}$/.test(raw)
             ? window.AppSupabase.buildQrPayload(raw)
             : raw;
@@ -191,7 +194,7 @@
         }
 
         resultArea.classList.remove('hidden');
-        resultArea.innerHTML = `<div class="scan-result-card"><p class="card__text">Validando código QR...</p></div>`;
+        resultArea.innerHTML = `<div class="scan-result"><p class="p-card__sub">Validando código QR...</p></div>`;
 
         const { data, error } = await state.supabase.rpc('verify_invitation_qr', {
             p_token: token
@@ -216,12 +219,12 @@
         const esc = window.AppSupabase.escapeHtml;
         resultArea.classList.remove('hidden');
         resultArea.innerHTML = `
-            <div class="scan-result-card scan-result-card--invalid">
-                <span style="font-size: 2.6rem;">❌</span>
-                <h3 class="card__title" style="color: #ffcdd2; margin-top: 8px;">QR NO VÁLIDO</h3>
-                <p class="card__text" style="color: #ffcdd2;">${esc(reason)}</p>
-                <div class="btn-group" style="margin-top: 16px;">
-                    <button type="button" class="btn btn--solid btn--sm" id="btnScanNext">📷 Escanear Otro QR</button>
+            <div class="scan-result scan-result--invalid">
+                <span class="p-badge p-badge--error">QR NO VÁLIDO</span>
+                <h3 class="p-card__title" style="color: var(--p-error-text); margin-top: 12px;">Acceso denegado</h3>
+                <p class="p-card__sub" style="color: var(--p-error-text);">${esc(reason)}</p>
+                <div class="p-btn-group" style="justify-content: center; margin-top: 16px;">
+                    <button type="button" class="p-btn p-btn--primary" id="btnScanNext">Escanear otro QR</button>
                 </div>
             </div>
         `;
@@ -232,56 +235,51 @@
         const resultArea = document.getElementById('scanResultArea');
         const esc = window.AppSupabase.escapeHtml;
 
-        let statusBanner = `<span class="status-badge status-badge--pending">⏳ Pendiente de ingreso</span>`;
+        let statusBanner = `<span class="p-badge">Pendiente de ingreso</span>`;
         let warningHtml = '';
 
         if (inv.checkin_status === 'approved') {
             const timeStr = inv.checked_in_at
                 ? new Date(inv.checked_in_at).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
                 : '';
-            statusBanner = `<span class="status-badge status-badge--approved">✅ INGRESO YA APROBADO ${timeStr ? `(${timeStr})` : ''}</span>`;
-            warningHtml = `<div class="alert-box alert-box--warn">⚠️ <strong>Atención:</strong> Este QR ya registró un ingreso anteriormente. Verifica si es un duplicado antes de aprobar.</div>`;
+            statusBanner = `<span class="p-badge p-badge--success">Ingreso aprobado ${timeStr ? `(${timeStr})` : ''}</span>`;
+            warningHtml = `<div class="p-alert p-alert--warn"><strong>Atención:</strong> Este QR ya registró un ingreso anteriormente. Verifica si es un duplicado antes de aprobar nuevamente.</div>`;
         } else if (inv.checkin_status === 'rejected') {
-            statusBanner = `<span class="status-badge status-badge--rejected">⛔ INGRESO RECHAZADO</span>`;
-            warningHtml = `<div class="alert-box alert-box--error">Este pase fue marcado como rechazado anteriormente.</div>`;
+            statusBanner = `<span class="p-badge p-badge--error">Ingreso rechazado</span>`;
+            warningHtml = `<div class="p-alert p-alert--error">Este pase fue marcado como rechazado previamente.</div>`;
         }
 
-        let attendeesHtml = '';
-        if (Array.isArray(inv.attendees) && inv.attendees.length > 0) {
-            const list = inv.attendees.map(a => `<li>${esc(a.firstName)} ${esc(a.lastName)}</li>`).join('');
-            attendeesHtml = `
-                <div class="invite-item__attendees" style="text-align: left; margin-top: 12px;">
-                    <strong>Asistentes confirmados (${inv.confirmed_count}):</strong>
-                    <ul style="margin: 6px 0 0 18px;">${list}</ul>
-                </div>
-            `;
-        } else if (inv.rsvp_status === 'declined') {
-            attendeesHtml = `<div class="alert-box alert-box--warn">El invitado había indicado en RSVP que no asistiría.</div>`;
-        }
+        const rsvpInfo = inv.rsvp_status === 'confirmed'
+            ? `Confirmados: ${inv.confirmed_count} de ${inv.cupo}`
+            : (inv.rsvp_status === 'declined' ? 'Marcado como No asiste' : 'Sin confirmar RSVP');
 
         resultArea.classList.remove('hidden');
         resultArea.innerHTML = `
-            <div class="scan-result-card scan-result-card--valid">
+            <div class="scan-result scan-result--valid">
                 ${statusBanner}
-                <h3 class="card__title" style="font-size: 1.45rem; margin-top: 12px;">${esc(inv.full_name)}</h3>
-                <div class="qr-pass__meta" style="margin: 12px 0;">
-                    <div class="qr-pass__stat">
-                        <span class="qr-pass__stat-label">Cupo Autorizado</span>
-                        <span class="qr-pass__stat-value">${inv.cupo} ${inv.cupo === 1 ? 'persona' : 'personas'}</span>
+                <h3 class="p-card__title" style="font-size: 1.35rem; margin-top: 12px;">${esc(inv.full_name)}</h3>
+                <p class="p-card__sub">${esc(rsvpInfo)}${inv.table_name ? ` · Mesa: ${esc(inv.table_name)}` : ''}</p>
+
+                <div class="scan-meta-grid">
+                    <div class="scan-meta-box">
+                        <span class="scan-meta-box__label">Cupo autorizado</span>
+                        <span class="scan-meta-box__val">${inv.cupo} ${inv.cupo === 1 ? 'persona' : 'personas'}</span>
                     </div>
-                    <div class="qr-pass__stat">
-                        <span class="qr-pass__stat-label">Mesa</span>
-                        <span class="qr-pass__stat-value">${inv.table_name ? esc(inv.table_name) : 'Por asignar'}</span>
+                    <div class="scan-meta-box">
+                        <span class="scan-meta-box__label">Estado RSVP</span>
+                        <span class="scan-meta-box__val">${inv.rsvp_status === 'confirmed' ? 'Confirmado' : (inv.rsvp_status === 'declined' ? 'Declinado' : 'Pendiente')}</span>
                     </div>
                 </div>
-                ${attendeesHtml}
+
                 ${warningHtml}
+
                 <div class="decision-actions">
-                    <button type="button" class="btn btn--whatsapp" id="btnApproveEntry">✅ Aprobar Ingreso</button>
-                    <button type="button" class="btn btn--danger" id="btnRejectEntry">⛔ Rechazar Ingreso</button>
+                    <button type="button" class="p-btn p-btn--success p-btn--lg" id="btnApproveEntry">Aprobar ingreso</button>
+                    <button type="button" class="p-btn p-btn--danger-solid p-btn--lg" id="btnRejectEntry">Rechazar ingreso</button>
                 </div>
-                <div class="btn-group" style="margin-top: 14px;">
-                    <button type="button" class="btn btn--sm" id="btnScanNext">📷 Escanear Siguiente</button>
+
+                <div class="p-btn-group" style="justify-content: center; margin-top: 14px;">
+                    <button type="button" class="p-btn p-btn--sm" id="btnScanNext">Escanear siguiente</button>
                 </div>
             </div>
         `;
