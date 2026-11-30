@@ -1067,18 +1067,29 @@ button {
 /* ——— FLORAL ORNAMENTS & LIGHT GARLAND ——— */
 .floral-corner {
     position: absolute;
-    width: clamp(110px, 22vw, 210px);
-    height: clamp(110px, 22vw, 210px);
+    width: clamp(125px, 28vw, 245px);
+    height: clamp(125px, 28vw, 245px);
     pointer-events: none;
     z-index: 2;
-    opacity: 0.65;
+    opacity: 0.8;
+    filter: drop-shadow(0 4px 14px rgba(201, 160, 220, 0.25));
     animation: floralSway 7s ease-in-out infinite alternate;
 }
 
-.floral-corner--tl { top: 0; left: 0; }
-.floral-corner--tr { top: 0; right: 0; transform: scaleX(-1); animation-direction: alternate-reverse; }
-.floral-corner--bl { bottom: 0; left: 0; transform: scaleY(-1); }
-.floral-corner--br { bottom: 0; right: 0; transform: scale(-1); }
+.floral-corner--tl { top: 0; left: 0; transform-origin: top left; }
+.floral-corner--tr { top: 0; right: 0; transform: scaleX(-1); transform-origin: center; animation-direction: alternate-reverse; }
+.floral-corner--bl { bottom: 0; left: 0; transform: scaleY(-1); transform-origin: center; }
+.floral-corner--br { bottom: 0; right: 0; transform: scale(-1); transform-origin: center; animation-direction: alternate-reverse; }
+
+.floral-garland {
+    display: block;
+    width: min(340px, 85vw);
+    height: 54px;
+    margin: 4px auto 12px;
+    pointer-events: none;
+    opacity: 0.9;
+    filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.25));
+}
 
 .light-garland {
     position: absolute;

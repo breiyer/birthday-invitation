@@ -12,6 +12,7 @@
         lanternCount: 14,
         starCount: 80,
         fairyLightCount: 18,
+        petalCount: 16,
         particleCount: 24,
         revealThreshold: 0.15,
         parallaxSpeed: 0.3
@@ -37,6 +38,7 @@
         initParallax();
         generateStars();
         generateFairyLights();
+        generatePetals();
         generateLanterns();
         generateParticles();
         initMusicPlayer();
@@ -220,6 +222,24 @@
                 --fl-delay: ${Math.random() * 4}s;
             `;
             container.appendChild(orb);
+        }
+    }
+
+    function generatePetals() {
+        const container = document.getElementById('petalsContainer');
+        if (!container) return;
+
+        for (let i = 0; i < CONFIG.petalCount; i++) {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            const scale = 0.7 + Math.random() * 0.7;
+            petal.style.cssText = `
+                left: ${Math.random() * 100}%;
+                --pt-dur: ${11 + Math.random() * 9}s;
+                --pt-delay: ${Math.random() * 12}s;
+                transform: scale(${scale});
+            `;
+            container.appendChild(petal);
         }
     }
 

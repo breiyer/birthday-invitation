@@ -513,8 +513,56 @@
 }
 
 @keyframes floralSway {
-    0%   { transform: rotate(0deg) scale(1); }
-    100% { transform: rotate(2.5deg) scale(1.03); }
+    0%   { rotate: -1deg; }
+    100% { rotate: 2deg; }
+}
+
+
+/* ——— FLOATING FLOWER PETALS ——— */
+.petals-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.petal {
+    position: absolute;
+    top: -30px;
+    width: 12px;
+    height: 16px;
+    border-radius: 65% 35% 70% 30% / 55% 45% 55% 45%;
+    background: linear-gradient(135deg, rgba(232, 180, 200, 0.75), rgba(201, 160, 220, 0.55));
+    box-shadow: 0 0 8px rgba(201, 160, 220, 0.25);
+    opacity: 0;
+    animation: petalDrift var(--pt-dur, 14s) var(--pt-delay, 0s) linear infinite;
+    will-change: transform, opacity;
+}
+
+.petal:nth-child(3n) {
+    background: linear-gradient(135deg, rgba(253, 248, 245, 0.7), rgba(232, 180, 200, 0.5));
+}
+
+@keyframes petalDrift {
+    0% {
+        transform: translateY(-5vh) translateX(0) rotate(0deg);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.65;
+    }
+    50% {
+        transform: translateY(50vh) translateX(35px) rotate(140deg);
+        opacity: 0.55;
+    }
+    90% {
+        opacity: 0.4;
+    }
+    100% {
+        transform: translateY(108vh) translateX(-25px) rotate(280deg);
+        opacity: 0;
+    }
 }
 
 
@@ -528,7 +576,7 @@
         transition-duration: 0.01ms !important;
     }
 
-    .lantern, .star, .particle, .fairy-light {
+    .lantern, .star, .particle, .fairy-light, .petal {
         display: none;
     }
 
