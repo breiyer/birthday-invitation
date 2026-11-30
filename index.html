@@ -193,7 +193,10 @@
 
             <div class="card card--featured qr-pass-card" id="qrPassCard">
                 <div id="qrPassValidContent">
-                    <span class="status-badge status-badge--pending" id="qrStatusBadge">Pendiente por confirmar</span>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                        <span class="status-badge status-badge--pending" id="qrStatusBadge">RSVP: Pendiente</span>
+                        <span class="status-badge status-badge--pending" id="qrCheckinBadge">Puerta: Sin ingresar</span>
+                    </div>
 
                     <div class="qr-pass__meta">
                         <div class="qr-pass__stat">
@@ -478,7 +481,7 @@
             </p>
 
             <!-- Formulario RSVP -->
-            <form class="rsvp-form reveal reveal-delay-3" id="rsvpForm">
+            <form class="rsvp-form reveal reveal-delay-3" id="rsvpForm" novalidate>
                 <!-- Contexto de invitación personalizada -->
                 <div id="rsvpInviteHeader" style="display: none; padding-bottom: 10px; border-bottom: 1px solid rgba(212,175,55,0.2);">
                     <p style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim);">Invitación para</p>
@@ -489,7 +492,7 @@
                 <!-- Campo genérico cuando no hay ?inv= -->
                 <div class="form-group" id="rsvpGenericNameGroup">
                     <label for="rsvpName">Nombre y Apellido</label>
-                    <input type="text" id="rsvpName" name="nombre" placeholder="Tu nombre completo" required>
+                    <input type="text" id="rsvpName" name="nombre" placeholder="Tu nombre completo">
                 </div>
 
                 <div class="form-group">

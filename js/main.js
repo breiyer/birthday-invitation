@@ -503,28 +503,51 @@
         }
 
         updateStepperUI();
+
+        if (inv.rsvp_status === 'confirmed' || inv.rsvp_status === 'declined') {
+            const form = document.getElementById('rsvpForm');
+            const successMsg = document.getElementById('rsvpSuccess');
+            const successText = document.getElementById('rsvpSuccessText');
+            if (form) form.style.display = 'none';
+            if (successText) {
+                successText.textContent = inv.rsvp_status === 'confirmed'
+                    ? `Ya confirmaste ${inv.confirmed_count} de ${inv.cupo} cupo(s) para ${inv.full_name}.`
+                    : `Indicaste que no podrás asistir. Puedes modificar tu respuesta cuando desees.`;
+            }
+            if (successMsg) successMsg.classList.add('show');
+        }
     }
 
     function updateQrStatusBadge(inv) {
-        const badge = document.getElementById('qrStatusBadge');
-        if (!badge) return;
+        const rsvpBadge = document.getElementById('qrStatusBadge');
+        const checkinBadge = document.getElementById('qrCheckinBadge');
 
-        badge.className = 'status-badge';
-        if (inv.checkin_status === 'approved') {
-            badge.classList.add('status-badge--approved');
-            badge.textContent = '✅ Ingreso aprobado en puerta';
-        } else if (inv.checkin_status === 'rejected') {
-            badge.classList.add('status-badge--rejected');
-            badge.textContent = '⛔ Ingreso rechazado';
-        } else if (inv.rsvp_status === 'confirmed') {
-            badge.classList.add('status-badge--confirmed');
-            badge.textContent = `✅ Asistencia confirmada (${inv.confirmed_count} de ${inv.cupo})`;
-        } else if (inv.rsvp_status === 'declined') {
-            badge.classList.add('status-badge--declined');
-            badge.textContent = '❌ No podrá asistir';
-        } else {
-            badge.classList.add('status-badge--pending');
-            badge.textContent = '⏳ Pendiente de confirmar';
+        if (rsvpBadge) {
+            rsvpBadge.className = 'status-badge';
+            if (inv.rsvp_status === 'confirmed') {
+                rsvpBadge.classList.add('status-badge--confirmed');
+                rsvpBadge.textContent = `✅ RSVP: Confirmado (${inv.confirmed_count}/${inv.cupo})`;
+            } else if (inv.rsvp_status === 'declined') {
+                rsvpBadge.classList.add('status-badge--declined');
+                rsvpBadge.textContent = '❌ RSVP: No asistirá';
+            } else {
+                rsvpBadge.classList.add('status-badge--pending');
+                rsvpBadge.textContent = '⏳ RSVP: Pendiente por confirmar';
+            }
+        }
+
+        if (checkinBadge) {
+            checkinBadge.className = 'status-badge';
+            if (inv.checkin_status === 'approved') {
+                checkinBadge.classList.add('status-badge--approved');
+                checkinBadge.textContent = '🚪 Puerta: Ingreso aprobado';
+            } else if (inv.checkin_status === 'rejected') {
+                checkinBadge.classList.add('status-badge--rejected');
+                checkinBadge.textContent = '⛔ Puerta: Ingreso rechazado';
+            } else {
+                checkinBadge.classList.add('status-badge--pending');
+                checkinBadge.textContent = '🎫 Puerta: Sin ingresar';
+            }
         }
     }
 
@@ -697,6 +720,17 @@
 
         const isConfirmed = state.attendStatus === 'confirmed';
         const dietaryNotes = dietEl ? dietEl.value.trim() : '';
+
+        if (!state.inviteToken) {
+            const genericName = document.getElementById('rsvpName')?.value.trim() || '';
+            if (genericName.length < 2) {
+                if (errorBox) {
+                    errorBox.textContent = 'Por favor ingresa tu nombre y apellido.';
+                    errorBox.style.display = 'block';
+                }
+                return;
+            }
+        }
 
         if (state.inviteToken && state.supabase) {
             if (submitBtn) {

@@ -33,6 +33,11 @@
         document.getElementById('btnCancelEdit')?.addEventListener('click', resetForm);
         document.getElementById('searchInput')?.addEventListener('input', renderInvitations);
         document.getElementById('btnExportCsv')?.addEventListener('click', exportCsv);
+        document.getElementById('btnRefreshList')?.addEventListener('click', loadInvitations);
+
+        window.addEventListener('focus', () => {
+            if (state.user && state.supabase) loadInvitations();
+        });
 
         document.getElementById('btnCopyCreatedUrl')?.addEventListener('click', () => {
             const url = document.getElementById('createdUrlInput')?.value;
@@ -304,6 +309,7 @@
             const rsvpBadge = getRsvpBadge(inv);
             const checkinBadge = getCheckinBadge(inv);
 
+            const canResetDoor = inv.checkin_status !== 'pending';
             const item = document.createElement('article');
             item.className = 'invite-item';
             item.innerHTML = `
@@ -326,6 +332,7 @@
                     <a href="${waHref}" target="_blank" rel="noopener" class="p-btn p-btn--success p-btn--sm">WhatsApp</a>
                     <button type="button" class="p-btn p-btn--sm act-qr">Ver QR</button>
                     <button type="button" class="p-btn p-btn--sm act-edit">Editar</button>
+                    ${canResetDoor ? '<button type="button" class="p-btn p-btn--sm act-reset-door">Reiniciar puerta</button>' : ''}
                     <button type="button" class="p-btn p-btn--danger p-btn--sm act-del">Eliminar</button>
                 </div>
             `;
@@ -334,29 +341,47 @@
             item.querySelector('.act-qr').addEventListener('click', () => openQrModal(inv));
             item.querySelector('.act-edit').addEventListener('click', () => startEditInvite(inv));
             item.querySelector('.act-del').addEventListener('click', () => deleteInvite(inv));
+            item.querySelector('.act-reset-door')?.addEventListener('click', () => resetDoorStatus(inv));
 
             container.appendChild(item);
         });
     }
 
+    async function resetDoorStatus(invite) {
+        const ok = window.confirm(`¿Reiniciar el estado de entrada en puerta de "${invite.full_name}" a "Sin ingresar"?`);
+        if (!ok) return;
+
+        const { error } = await state.supabase
+            .from('invitations')
+            .update({ checkin_status: 'pending', checked_in_at: null, checked_in_by: null })
+            .eq('id', invite.id);
+
+        if (error) {
+            window.alert('No se pudo reiniciar: ' + error.message);
+            return;
+        }
+
+        await loadInvitations();
+    }
+
     function getRsvpBadge(inv) {
         if (inv.rsvp_status === 'confirmed') {
-            return `<span class="p-badge p-badge--success">Confirmados: ${inv.confirmed_count}/${inv.cupo}</span>`;
+            return `<span class="p-badge p-badge--success">RSVP: Confirmados ${inv.confirmed_count}/${inv.cupo}</span>`;
         }
         if (inv.rsvp_status === 'declined') {
-            return `<span class="p-badge p-badge--error">No asiste</span>`;
+            return `<span class="p-badge p-badge--error">RSVP: No asiste</span>`;
         }
-        return `<span class="p-badge">RSVP pendiente</span>`;
+        return `<span class="p-badge">RSVP: Pendiente</span>`;
     }
 
     function getCheckinBadge(inv) {
         if (inv.checkin_status === 'approved') {
-            return `<span class="p-badge p-badge--success">Ingresó</span>`;
+            return `<span class="p-badge p-badge--success">Puerta: Ingresó</span>`;
         }
         if (inv.checkin_status === 'rejected') {
-            return `<span class="p-badge p-badge--error">Rechazado</span>`;
+            return `<span class="p-badge p-badge--error">Puerta: Rechazado</span>`;
         }
-        return '';
+        return `<span class="p-badge">Puerta: Sin ingresar</span>`;
     }
 
     function openQrModal(invite) {

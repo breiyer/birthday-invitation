@@ -235,23 +235,23 @@
         const resultArea = document.getElementById('scanResultArea');
         const esc = window.AppSupabase.escapeHtml;
 
-        let statusBanner = `<span class="p-badge">Pendiente de ingreso</span>`;
+        let statusBanner = `<span class="p-badge">Puerta: Pendiente de ingreso</span>`;
         let warningHtml = '';
 
         if (inv.checkin_status === 'approved') {
             const timeStr = inv.checked_in_at
                 ? new Date(inv.checked_in_at).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
                 : '';
-            statusBanner = `<span class="p-badge p-badge--success">Ingreso aprobado ${timeStr ? `(${timeStr})` : ''}</span>`;
-            warningHtml = `<div class="p-alert p-alert--warn"><strong>Atención:</strong> Este QR ya registró un ingreso anteriormente. Verifica si es un duplicado antes de aprobar nuevamente.</div>`;
+            statusBanner = `<span class="p-badge p-badge--success">Puerta: Ingreso aprobado ${timeStr ? `(${timeStr})` : ''}</span>`;
+            warningHtml = `<div class="p-alert p-alert--warn"><strong>Atención:</strong> Este QR ya registró un ingreso anteriormente${timeStr ? ` a las ${timeStr}` : ''}. Verifica si es un duplicado antes de aprobar nuevamente.</div>`;
         } else if (inv.checkin_status === 'rejected') {
-            statusBanner = `<span class="p-badge p-badge--error">Ingreso rechazado</span>`;
+            statusBanner = `<span class="p-badge p-badge--error">Puerta: Ingreso rechazado</span>`;
             warningHtml = `<div class="p-alert p-alert--error">Este pase fue marcado como rechazado previamente.</div>`;
         }
 
         const rsvpInfo = inv.rsvp_status === 'confirmed'
-            ? `Confirmados: ${inv.confirmed_count} de ${inv.cupo}`
-            : (inv.rsvp_status === 'declined' ? 'Marcado como No asiste' : 'Sin confirmar RSVP');
+            ? `RSVP confirmado: ${inv.confirmed_count} de ${inv.cupo}`
+            : (inv.rsvp_status === 'declined' ? 'RSVP: Marcado como No asiste' : 'RSVP: Pendiente por confirmar');
 
         resultArea.classList.remove('hidden');
         resultArea.innerHTML = `
