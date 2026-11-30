@@ -6,10 +6,9 @@
 (function (global) {
     'use strict';
 
-    // Reemplaza estos dos valores con los de tu proyecto en Supabase:
-    // Supabase Dashboard -> Project Settings -> API
-    const SUPABASE_URL = 'https://TU-PROYECTO.supabase.co';
-    const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
+    // Configuración del proyecto en Supabase
+    const SUPABASE_URL = 'https://tzeiedwuxmbomshxqgkp.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_TCwKkYJNEicWPdM2xzSdiQ_PKInNkqA';
 
     // Dominio por defecto cuando el usuario escribe solo un nombre de usuario (ej. "creador" o "puerta")
     const USERNAME_EMAIL_DOMAIN = 'givana-xv.local';

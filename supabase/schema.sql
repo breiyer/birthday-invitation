@@ -4,7 +4,7 @@
 -- ============================================================
 
 -- Extensión necesaria para tokens aleatorios criptográficos
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 
 -- 1. Tabla de roles administrativos ('creator' y 'verifier')
 CREATE TABLE IF NOT EXISTS public.user_roles (
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS public.user_roles (
 -- 2. Tabla principal de invitaciones
 CREATE TABLE IF NOT EXISTS public.invitations (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    token text UNIQUE NOT NULL DEFAULT encode(gen_random_bytes(8), 'hex'),
+    token text UNIQUE NOT NULL DEFAULT encode(extensions.gen_random_bytes(8), 'hex'),
     full_name text NOT NULL CHECK (char_length(trim(full_name)) >= 2),
     cupo integer NOT NULL DEFAULT 1 CHECK (cupo >= 1 AND cupo <= 20),
     table_name text NOT NULL DEFAULT '',
@@ -40,6 +40,7 @@ CREATE INDEX IF NOT EXISTS idx_invitations_created_at ON public.invitations (cre
 CREATE OR REPLACE FUNCTION public.set_updated_at()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = public
 AS $$
 BEGIN
     NEW.updated_at = now();
