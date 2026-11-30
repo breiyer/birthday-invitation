@@ -10,7 +10,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
     <!-- Styles -->
     <link rel="stylesheet" href="css/styles.css">
@@ -18,10 +18,52 @@
 </head>
 <body>
 
+    <!-- Reusable SVG floral ornament definition (zero markup duplication) -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+        <symbol id="floral-corner-svg" viewBox="0 0 200 200">
+            <g fill="none" stroke="#d4af37" stroke-width="1.4" stroke-linecap="round">
+                <path d="M10,180 C15,120 45,65 110,32 C140,16 170,12 190,12" opacity="0.6"/>
+                <path d="M18,140 C35,95 75,58 140,38" opacity="0.45"/>
+                <path d="M22,190 C28,150 48,118 82,92" opacity="0.4"/>
+            </g>
+            <!-- Lilac & ivory blossoms -->
+            <g transform="translate(52,62)">
+                <circle cx="0" cy="-12" r="8" fill="#c9a0dc" opacity="0.75"/>
+                <circle cx="11" cy="-4" r="8" fill="#e8b4c8" opacity="0.75"/>
+                <circle cx="7" cy="10" r="8" fill="#c9a0dc" opacity="0.75"/>
+                <circle cx="-7" cy="10" r="8" fill="#e8b4c8" opacity="0.75"/>
+                <circle cx="-11" cy="-4" r="8" fill="#c9a0dc" opacity="0.75"/>
+                <circle cx="0" cy="0" r="5" fill="#f5e6a3"/>
+            </g>
+            <g transform="translate(105,36) scale(0.8)">
+                <circle cx="0" cy="-11" r="7" fill="#fdf8f5" opacity="0.7"/>
+                <circle cx="10" cy="-3" r="7" fill="#c9a0dc" opacity="0.7"/>
+                <circle cx="6" cy="9" r="7" fill="#fdf8f5" opacity="0.7"/>
+                <circle cx="-6" cy="9" r="7" fill="#c9a0dc" opacity="0.7"/>
+                <circle cx="-10" cy="-3" r="7" fill="#fdf8f5" opacity="0.7"/>
+                <circle cx="0" cy="0" r="4.5" fill="#d4af37"/>
+            </g>
+            <g transform="translate(28,112) scale(0.68)">
+                <circle cx="0" cy="-10" r="7" fill="#e8b4c8" opacity="0.72"/>
+                <circle cx="9" cy="-3" r="7" fill="#c9a0dc" opacity="0.72"/>
+                <circle cx="6" cy="8" r="7" fill="#e8b4c8" opacity="0.72"/>
+                <circle cx="-6" cy="8" r="7" fill="#c9a0dc" opacity="0.72"/>
+                <circle cx="-9" cy="-3" r="7" fill="#e8b4c8" opacity="0.72"/>
+                <circle cx="0" cy="0" r="4" fill="#f5e6a3"/>
+            </g>
+            <!-- Botanical leaves -->
+            <path d="M72,50 C85,40 94,45 86,58 C76,62 69,56 72,50 Z" fill="#9c78b8" opacity="0.5"/>
+            <path d="M38,85 C26,78 24,88 35,95 C43,96 44,89 38,85 Z" fill="#9c78b8" opacity="0.5"/>
+            <circle cx="148" cy="24" r="3" fill="#f5e6a3" opacity="0.8"/>
+            <circle cx="24" cy="152" r="2.5" fill="#f5e6a3" opacity="0.75"/>
+        </symbol>
+    </svg>
+
     <!-- ============================================================
          ATMOSPHERIC LAYERS (fixed, behind everything)
          ============================================================ -->
     <div class="stars-container" id="starsContainer" aria-hidden="true"></div>
+    <div class="fairy-lights-container" id="fairyLightsContainer" aria-hidden="true"></div>
     <div class="particles-container" id="particlesContainer" aria-hidden="true"></div>
     <div class="lanterns-container" id="lanternsContainer" aria-hidden="true"></div>
 
@@ -31,13 +73,14 @@
          ============================================================ -->
     <div class="invitation-overlay" id="invitationOverlay">
         <div class="envelope-icon" aria-hidden="true">💌</div>
-        <p class="font-cursive" style="font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 5px;">
+        <p class="font-cursive" id="overlayGreeting" style="font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 5px;">
             Estás invitado/a
         </p>
-        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 25px; max-width: 280px; text-align: center;">
+        <p id="overlaySubtext" style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 14px; max-width: 320px; text-align: center; padding: 0 12px;">
             A la celebración de XV años de<br>
-            <span class="font-cursive" style="font-size: 1.6rem;">Givana Naiad</span>
+            <span class="font-cursive" style="font-size: 1.7rem;">Givana Naiad</span>
         </p>
+        <p id="overlayGuestBadge" class="status-badge status-badge--pending" style="display:none; margin-bottom: 20px;"></p>
         <button class="btn btn--solid btn-glow cover-btn-enter" id="btnOpenInvitation">
             ✨ Abrir Invitación
         </button>
@@ -49,6 +92,20 @@
          ============================================================ -->
     <section class="section cover" id="portada">
         <div class="section__bg section__bg--gradient" data-parallax="0.2"></div>
+
+        <!-- Warm string lights & floral corners -->
+        <div class="light-garland" aria-hidden="true">
+            <span class="light-bulb"></span><span class="light-bulb"></span>
+            <span class="light-bulb"></span><span class="light-bulb"></span>
+            <span class="light-bulb"></span><span class="light-bulb"></span>
+            <span class="light-bulb"></span><span class="light-bulb"></span>
+            <span class="light-bulb"></span><span class="light-bulb"></span>
+            <span class="light-bulb"></span><span class="light-bulb"></span>
+        </div>
+        <svg class="floral-corner floral-corner--tl" aria-hidden="true"><use href="#floral-corner-svg"/></svg>
+        <svg class="floral-corner floral-corner--tr" aria-hidden="true"><use href="#floral-corner-svg"/></svg>
+        <svg class="floral-corner floral-corner--bl" aria-hidden="true"><use href="#floral-corner-svg"/></svg>
+        <svg class="floral-corner floral-corner--br" aria-hidden="true"><use href="#floral-corner-svg"/></svg>
 
         <div class="section__content">
             <p class="cover__quote cover-enter">
@@ -120,9 +177,72 @@
 
 
     <!-- ============================================================
+         SECCIÓN 2B: PASE DIGITAL & CÓDIGO QR (Invitados con enlace único)
+         ============================================================ -->
+    <section class="section section--short qr-pass-section" id="paseDigital" style="display: none;">
+        <svg class="floral-corner floral-corner--tl" aria-hidden="true"><use href="#floral-corner-svg"/></svg>
+        <svg class="floral-corner floral-corner--br" aria-hidden="true"><use href="#floral-corner-svg"/></svg>
+
+        <div class="section__content">
+            <span class="deco-icon float-gentle">🎫</span>
+            <h2 class="section__title">Tu Pase de Entrada</h2>
+            <div class="divider"></div>
+            <p class="section__text">
+                Presenta este código QR el día del evento al llegar a la recepción
+            </p>
+
+            <div class="card card--featured qr-pass-card" id="qrPassCard">
+                <div id="qrPassValidContent">
+                    <span class="status-badge status-badge--pending" id="qrStatusBadge">Pendiente por confirmar</span>
+
+                    <div class="qr-pass__meta">
+                        <div class="qr-pass__stat">
+                            <span class="qr-pass__stat-label">Invitado</span>
+                            <span class="qr-pass__stat-value" id="qrGuestName">—</span>
+                        </div>
+                        <div class="qr-pass__stat">
+                            <span class="qr-pass__stat-label">Cupo asignado</span>
+                            <span class="qr-pass__stat-value" id="qrGuestCupo">—</span>
+                        </div>
+                    </div>
+
+                    <div class="qr-frame">
+                        <div id="qrCodeContainer" aria-label="Código QR de acceso"></div>
+                    </div>
+
+                    <p class="card__text" style="font-size: 0.82rem; margin-bottom: 14px;" id="qrPassHint">
+                        Este QR es personal e intransferible para tus cupos asignados.
+                    </p>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn--solid btn--sm" id="btnDownloadQr">
+                            ⬇ Guardar Pase QR
+                        </button>
+                        <a href="#rsvp" class="btn btn--sm">
+                            ✍ Confirmar Nombres
+                        </a>
+                    </div>
+                </div>
+
+                <div id="qrPassInvalidContent" style="display: none;">
+                    <span class="card__icon">⚠️</span>
+                    <h3 class="card__title">Enlace de invitación no válido</h3>
+                    <p class="card__text">
+                        No encontramos una invitación activa con este código. Por favor solicita nuevamente tu enlace personal a los anfitriones.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ============================================================
          SECCIÓN 3: INFORMACIÓN DE PADRES
          ============================================================ -->
     <section class="section padres vine-border" id="padres">
+        <svg class="floral-corner floral-corner--tl" aria-hidden="true"><use href="#floral-corner-svg"/></svg>
+        <svg class="floral-corner floral-corner--tr" aria-hidden="true"><use href="#floral-corner-svg"/></svg>
+
         <div class="section__content">
             <span class="deco-icon float-gentle reveal">🕊️</span>
 
@@ -187,7 +307,8 @@
                         AURA | Patio de Eventos
                     </p>
                     <p class="card__text" style="font-size: 0.85rem; opacity: 0.85;">
-                        Cl. 9 #29-80, Maicao, La Guajira
+                        Calle 9 # 29-80 · Frente al parque<br>
+                        Maicao, La Guajira
                     </p>
                     <div class="btn-group">
                         <a href="https://www.google.com/maps?q=Cl.+9+%2329-80,+Maicao,+La+Guajira&ftid=0x8e8bf23734164c05:0x931a68416d33f87a" target="_blank" rel="noopener" class="btn btn--sm">
@@ -212,7 +333,7 @@
 
             <h2 class="section__title reveal reveal-delay-1">Galería</h2>
             <div class="divider reveal reveal-delay-2"></div>
-            <p class="section__text reveal reveal-delay-2">Mis fotos de sesión de XV años</p>
+            <p class="section__text reveal reveal-delay-2">Momentos mágicos de esta gran ilusión</p>
 
             <!-- Carousel -->
             <div class="gallery-carousel reveal-scale reveal-delay-3">
@@ -274,26 +395,25 @@
          SECCIÓN 6: CÓDIGO DE VESTIMENTA
          ============================================================ -->
     <section class="section section--short dresscode" id="dresscode">
+        <svg class="floral-corner floral-corner--bl" aria-hidden="true"><use href="#floral-corner-svg"/></svg>
+        <svg class="floral-corner floral-corner--br" aria-hidden="true"><use href="#floral-corner-svg"/></svg>
+
         <div class="section__content">
             <span class="deco-icon float-gentle reveal">👗</span>
 
             <h2 class="section__title reveal reveal-delay-1">Código de Vestimenta</h2>
             <div class="divider reveal reveal-delay-2"></div>
 
-            <p class="section__subtitle reveal reveal-delay-2">Formal / Elegante</p>
+            <p class="section__subtitle reveal reveal-delay-2">Estilo Cóctel (Elegante)</p>
 
             <p class="section__text reveal reveal-delay-3">
-                Te sugerimos vestir con los siguientes tonos para armonizar con la celebración
+                Te sugerimos vestir en tonos que armonicen con la magia de la noche:
             </p>
 
             <div class="dress-palette reveal reveal-delay-3">
                 <div class="dress-swatch">
                     <div class="dress-swatch__color" style="background: #6a0dad;"></div>
                     <span class="dress-swatch__label">Morado</span>
-                </div>
-                <div class="dress-swatch">
-                    <div class="dress-swatch__color" style="background: #d4af37;"></div>
-                    <span class="dress-swatch__label">Dorado</span>
                 </div>
                 <div class="dress-swatch">
                     <div class="dress-swatch__color" style="background: #e6e6fa;"></div>
@@ -307,11 +427,32 @@
                     <div class="dress-swatch__color" style="background: #c9a0dc;"></div>
                     <span class="dress-swatch__label">Lila</span>
                 </div>
+                <div class="dress-swatch">
+                    <div class="dress-swatch__color" style="background: #e8b4c8;"></div>
+                    <span class="dress-swatch__label">Palo de rosa</span>
+                </div>
             </div>
 
-            <p class="dress-note reveal reveal-delay-4">
-                ✦ Evitar el color blanco, reservado para la quinceañera ✦
-            </p>
+            <div class="reserved-box reveal reveal-delay-4">
+                <p class="reserved-box__title">✦ Colores Reservados (Por favor evitar) ✦</p>
+                <p class="section__text" style="font-size: 0.85rem; margin-bottom: 14px;">
+                    Agradecemos no vestir en <strong>dorado</strong>, <strong>beige</strong> ni <strong>ningún tono de verde</strong>.
+                </p>
+                <div class="dress-palette" style="margin-top: 8px;">
+                    <div class="dress-swatch">
+                        <div class="dress-swatch__color dress-swatch__color--reserved" style="background: linear-gradient(135deg, #f5e6a3, #d4af37);"></div>
+                        <span class="dress-swatch__label">Dorado</span>
+                    </div>
+                    <div class="dress-swatch">
+                        <div class="dress-swatch__color dress-swatch__color--reserved" style="background: #e3d5b8;"></div>
+                        <span class="dress-swatch__label">Beige</span>
+                    </div>
+                    <div class="dress-swatch">
+                        <div class="dress-swatch__color dress-swatch__color--reserved" style="background: linear-gradient(135deg, #1b5e20, #66bb6a, #c8e6c9);"></div>
+                        <span class="dress-swatch__label">Todo Verde</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -325,10 +466,6 @@
 
             <h2 class="section__title reveal reveal-delay-1">Mesa de Regalos</h2>
             <div class="divider reveal reveal-delay-2"></div>
-
-            <p class="section__text reveal reveal-delay-2">
-                Tu presencia es nuestro mejor regalo, pero si deseas tener un detalle
-            </p>
 
             <div class="cards-row">
                 <div class="card card--featured reveal-scale reveal-delay-3">
@@ -345,7 +482,7 @@
 
 
     <!-- ============================================================
-         SECCIÓN 8: RSVP — FORMULARIO + WHATSAPP
+         SECCIÓN 8: RSVP — FORMULARIO PERSONALIZADO + WHATSAPP
          ============================================================ -->
     <section class="section rsvp" id="rsvp">
         <div class="section__content">
@@ -354,46 +491,65 @@
             <h2 class="section__title reveal reveal-delay-1">Confirma tu Asistencia</h2>
             <div class="divider reveal reveal-delay-2"></div>
 
-            <p class="section__text reveal reveal-delay-2">
-                Tu confirmación es muy importante para nosotros
+            <p class="section__text reveal reveal-delay-2" id="rsvpSubtitle">
+                Tu confirmación es muy importante para ubicar tu mesa y preparar tu recepción.
             </p>
             <p class="section__text reveal reveal-delay-2" style="font-size: 0.88rem; color: #f5e6a3; margin-top: -4px; margin-bottom: 8px;">
                 ✦ Favor confirmar antes del 10 de Noviembre de 2026 (4 días antes del evento) ✦
             </p>
 
-            <!-- Formulario -->
+            <!-- Formulario RSVP -->
             <form class="rsvp-form reveal reveal-delay-3" id="rsvpForm">
-                <div class="form-group">
-                    <label for="rsvpName">Nombre</label>
+                <!-- Contexto de invitación personalizada -->
+                <div id="rsvpInviteHeader" style="display: none; padding-bottom: 10px; border-bottom: 1px solid rgba(212,175,55,0.2);">
+                    <p style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim);">Invitación para</p>
+                    <p class="font-serif" id="rsvpInviteName" style="font-size: 1.2rem; color: var(--primary-gold-light);"></p>
+                    <p style="font-size: 0.82rem; color: var(--text-muted);" id="rsvpInviteMaxCupo"></p>
+                </div>
+
+                <!-- Campo genérico cuando no hay ?inv= -->
+                <div class="form-group" id="rsvpGenericNameGroup">
+                    <label for="rsvpName">Nombre y Apellido</label>
                     <input type="text" id="rsvpName" name="nombre" placeholder="Tu nombre completo" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="rsvpAttend">Asistencia</label>
-                    <select id="rsvpAttend" name="asistencia" required>
-                        <option value="" disabled selected>¿Asistirás?</option>
-                        <option value="si">Sí, confirmo mi asistencia</option>
-                        <option value="no">No podré asistir</option>
-                    </select>
+                    <label>¿Asistirás a la celebración?</label>
+                    <div class="rsvp-choice-group" role="group" aria-label="Confirmación de asistencia">
+                        <button type="button" class="rsvp-choice-btn" id="btnAttendYes" aria-pressed="true">
+                            ✅ Sí, asistiré
+                        </button>
+                        <button type="button" class="rsvp-choice-btn" id="btnAttendNo" aria-pressed="false">
+                            ❌ No podré ir
+                        </button>
+                    </div>
+                    <input type="hidden" id="rsvpAttendValue" value="confirmed">
+                </div>
+
+                <!-- Stepper de cupos -->
+                <div class="form-group" id="rsvpCupoGroup">
+                    <label>Cantidad de cupos a confirmar</label>
+                    <div class="cupo-stepper">
+                        <button type="button" class="cupo-stepper__btn" id="btnCupoMinus" aria-label="Disminuir cupos">−</button>
+                        <span class="cupo-stepper__val" id="cupoValueDisplay">1 persona</span>
+                        <button type="button" class="cupo-stepper__btn" id="btnCupoPlus" aria-label="Aumentar cupos">+</button>
+                    </div>
+                </div>
+
+                <!-- Nombres y apellidos de cada asistente (para lista del decorador) -->
+                <div class="form-group" id="rsvpAttendeesGroup">
+                    <label>Nombre y Apellido de cada asistente (para ubicación en mesa)</label>
+                    <div class="attendees-list" id="attendeesList"></div>
                 </div>
 
                 <div class="form-group">
-                    <label for="rsvpPasses">Pases</label>
-                    <select id="rsvpPasses" name="pases">
-                        <option value="" disabled selected>Número de pases</option>
-                        <option value="1">1 persona</option>
-                        <option value="2">2 personas</option>
-                        <option value="3">3 personas</option>
-                        <option value="4">4 personas</option>
-                    </select>
+                    <label for="rsvpDiet">Observaciones o alergias (opcional)</label>
+                    <textarea id="rsvpDiet" name="restricciones" placeholder="Alergias alimenticias o notas..." rows="2"></textarea>
                 </div>
 
-                <div class="form-group">
-                    <label for="rsvpDiet">Restricciones (opcional)</label>
-                    <textarea id="rsvpDiet" name="restricciones" placeholder="Restricciones alimenticias, alergias..." rows="2"></textarea>
-                </div>
+                <div class="alert-box alert-box--error" id="rsvpError" style="display: none; padding: 12px; border-radius: 10px; background: rgba(217,59,59,0.18); border: 1px solid rgba(255,107,107,0.5); color: #ffcdd2; font-size: 0.85rem;"></div>
 
-                <button type="submit" class="btn btn--solid btn-glow">
+                <button type="submit" class="btn btn--solid btn-glow" id="rsvpSubmitBtn">
                     ✨ Confirmar Asistencia
                 </button>
             </form>
@@ -401,8 +557,12 @@
             <!-- Success message -->
             <div class="success-message" id="rsvpSuccess">
                 <span style="font-size: 2rem;">🎉</span>
-                <p class="font-cursive" style="font-size: 1.8rem; margin: 8px 0;">¡Gracias!</p>
-                <p class="section__text">Tu confirmación ha sido registrada. ¡Te esperamos con mucha emoción!</p>
+                <p class="font-cursive" style="font-size: 1.9rem; margin: 8px 0;">¡Confirmación Registrada!</p>
+                <p class="section__text" id="rsvpSuccessText">Tu confirmación ha sido guardada. ¡Te esperamos con mucha emoción!</p>
+                <div class="btn-group" style="margin-top: 14px;">
+                    <button type="button" class="btn btn--sm" id="btnEditRsvp">✏ Modificar datos</button>
+                    <a href="#paseDigital" class="btn btn--solid btn--sm" id="btnGoToQr" style="display: none;">🎫 Ver mi Pase QR</a>
+                </div>
             </div>
 
             <p class="rsvp-divider reveal reveal-delay-4">— o confirma directamente por WhatsApp —</p>
@@ -451,8 +611,7 @@
                 Deja tu dedicatoria o mensaje especial para Givana Naiad
             </p>
 
-            <form class="rsvp-form reveal reveal-delay-3" id="wishesForm"
-                  onsubmit="event.preventDefault(); this.style.display='none'; document.getElementById('wishSuccess').classList.add('show');">
+            <form class="rsvp-form reveal reveal-delay-3" id="wishesForm">
                 <div class="form-group">
                     <label for="wishName">Tu nombre</label>
                     <input type="text" id="wishName" placeholder="Tu nombre" required>
@@ -469,8 +628,10 @@
             <div class="success-message" id="wishSuccess">
                 <span style="font-size: 2rem;">💫</span>
                 <p class="font-cursive" style="font-size: 1.8rem; margin: 8px 0;">¡Hermoso!</p>
-                <p class="section__text">Tu deseo ha sido registrado. ¡Gracias por tus palabras!</p>
+                <p class="section__text">Tu deseo ha sido publicado. ¡Gracias por tus palabras!</p>
             </div>
+
+            <div class="wishes-list" id="wishesList"></div>
         </div>
     </section>
 
@@ -489,11 +650,14 @@
 
         <p class="footer__family reveal reveal-delay-3">
             Con todo nuestro amor,<br>
-            <span class="font-serif">Ivan Milian & Deryis Amaya</span>
+            <span class="font-serif">Ivan Milian &amp; Deryis Amaya</span>
         </p>
 
         <p class="footer__credit reveal reveal-delay-4">
-            Invitación Digital ✦ Inspirada en Rapunzel 🏮
+            Invitación Digital ✦ Givana Naiad XV Años 🏮
+        </p>
+        <p class="footer__credit" style="margin-top: 6px; font-size: 0.6rem;">
+            Música: "Fairytale Waltz" — Kevin MacLeod (incompetech.com, CC BY 4.0)
         </p>
     </footer>
 
@@ -515,15 +679,16 @@
          AUDIO (Background Music)
          ============================================================ -->
     <audio id="bgMusic" preload="auto" loop>
-        <!--
-            Para agregar música, descomenta una de estas opciones:
-            <source src="assets/audio/music.mp3" type="audio/mpeg">
-            O usa una URL directa a un archivo de audio libre de derechos.
-        -->
+        <source src="assets/audio/music.mp3" type="audio/mpeg">
     </audio>
 
 
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
     <!-- Scripts -->
+    <script src="js/supabase-config.js"></script>
     <script src="js/main.js"></script>
     <script src="js/gallery.js"></script>
 

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d0811">
+    <title>Control de Entrada QR — XV Años Givana Naiad</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/portal.css">
+</head>
+<body class="portal-page">
+
+    <!-- ============================================================
+         LOGIN VIEW (Usuario Verificador en Puerta)
+         ============================================================ -->
+    <main class="portal-shell portal-shell--narrow" id="loginView">
+        <div class="login-wrapper">
+            <div class="card login-card">
+                <span class="card__icon">📷</span>
+                <h1 class="font-cursive" style="font-size: 2.3rem; margin-bottom: 4px;">Control de Acceso</h1>
+                <p class="card__text" style="margin-bottom: 20px;">
+                    Ingreso exclusivo para el encargado de verificar códigos QR en la puerta del evento.
+                </p>
+
+                <div class="alert-box alert-box--warn hidden" id="configWarning">
+                    <strong>Configuración pendiente:</strong> Agrega tu <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> en <code>js/supabase-config.js</code>.
+                </div>
+
+                <form class="rsvp-form" id="loginForm" style="margin-top: 16px; padding: 20px;">
+                    <div class="form-group">
+                        <label for="loginUser">Usuario o Correo</label>
+                        <input type="text" id="loginUser" placeholder="Ej: puerta" autocomplete="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPass">Contraseña</label>
+                        <input type="password" id="loginPass" placeholder="Tu contraseña" autocomplete="current-password" required>
+                    </div>
+                    <div class="alert-box alert-box--error hidden" id="loginError"></div>
+                    <button type="submit" class="btn btn--solid" id="btnLoginSubmit">
+                        🔐 Iniciar Sesión
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+
+    <!-- ============================================================
+         SCANNER VIEW (Única funcionalidad habilitada: Escanear y Validar QR)
+         ============================================================ -->
+    <main class="portal-shell portal-shell--narrow hidden" id="scannerView">
+        <header class="portal-header">
+            <div>
+                <h1 class="portal-header__title" style="font-size: 1.9rem;">Verificador en Puerta</h1>
+                <p class="portal-header__sub" id="verifierIdentity">Escáner de Invitaciones</p>
+            </div>
+            <div class="portal-header__actions">
+                <button type="button" class="btn btn--danger btn--sm" id="btnLogout">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <section class="card panel-card" style="text-align: center;">
+            <h2 class="panel-card__heading" style="text-align: center;">Escanear Código QR</h2>
+            <p class="card__text" style="margin-bottom: 14px;">
+                Apunta la cámara al código QR de la invitación del asistente.
+            </p>
+
+            <div class="btn-group" style="margin-bottom: 10px;">
+                <button type="button" class="btn btn--solid" id="btnStartScan">📷 Activar Cámara</button>
+                <button type="button" class="btn btn--sm hidden" id="btnStopScan">⏹ Detener Cámara</button>
+            </div>
+
+            <div class="scanner-box hidden" id="qrReader"></div>
+
+            <div class="alert-box alert-box--error hidden" id="cameraError"></div>
+
+            <!-- Respaldo manual por código en caso de problema con cámara -->
+            <form id="manualForm" style="margin-top: 16px; display: flex; gap: 8px;">
+                <input type="text" class="portal-search" id="manualCodeInput" placeholder="O ingresa código / URL manualmente...">
+                <button type="submit" class="btn btn--sm">Validar</button>
+            </form>
+
+            <!-- Resultado de Validación -->
+            <div id="scanResultArea" class="hidden"></div>
+        </section>
+    </main>
+
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <!-- App Scripts -->
+    <script src="js/supabase-config.js"></script>
+    <script src="js/checkin.js"></script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+/* ============================================================
+   PORTAL.CSS — Estilos compartidos para admin.html y checkin.html
+   Reutiliza variables y componentes base de styles.css
+   ============================================================ */
+
+.portal-page {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 50% 0%, #24133d 0%, #0d0811 75%);
+    padding: 24px 16px 64px;
+}
+
+.portal-shell {
+    max-width: 1040px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 3;
+}
+
+.portal-shell--narrow {
+    max-width: 560px;
+}
+
+.portal-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(38, 22, 58, 0.82), rgba(18, 11, 26, 0.9));
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    backdrop-filter: blur(14px);
+}
+
+.portal-header__title {
+    font-family: var(--font-cursive);
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    color: var(--primary-gold);
+    line-height: 1.1;
+}
+
+.portal-header__sub {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.portal-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.login-wrapper {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-card {
+    max-width: 430px;
+    width: 100%;
+    text-align: center;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.kpi-card {
+    padding: 18px 16px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(38, 22, 58, 0.72), rgba(18, 11, 26, 0.85));
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    text-align: center;
+}
+
+.kpi-card__value {
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    color: var(--primary-gold-light);
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.kpi-card__label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-top: 6px;
+}
+
+.portal-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .portal-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.panel-card {
+    max-width: 100%;
+    text-align: left;
+}
+
+.panel-card::before {
+    display: none;
+}
+
+.panel-card__heading {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: var(--primary-gold-light);
+    margin-bottom: 14px;
+}
+
+.portal-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.portal-search {
+    flex: 1 1 220px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: rgba(13, 8, 17, 0.7);
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    color: var(--text-light);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.portal-search:focus {
+    border-color: var(--primary-gold-light);
+}
+
+.invite-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.invite-item {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(13, 8, 17, 0.58);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.invite-item__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.invite-item__name {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    color: var(--text-light);
+}
+
+.invite-item__sub {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.invite-item__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.invite-item__attendees {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.invite-item__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.btn--danger {
+    border-color: rgba(255, 107, 107, 0.55);
+    color: #ffb3b3;
+    background: rgba(255, 107, 107, 0.08);
+}
+
+.btn--danger:hover {
+    background: #d93b3b;
+    border-color: #ff8a80;
+    color: #fff;
+}
+
+.alert-box {
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    margin-top: 12px;
+    border: 1px solid transparent;
+    text-align: left;
+}
+
+.alert-box--error {
+    background: rgba(217, 59, 59, 0.16);
+    border-color: rgba(255, 107, 107, 0.55);
+    color: #ffcdd2;
+}
+
+.alert-box--warn {
+    background: rgba(255, 183, 77, 0.15);
+    border-color: rgba(255, 183, 77, 0.55);
+    color: #ffe0b2;
+}
+
+.alert-box--success {
+    background: rgba(37, 211, 102, 0.15);
+    border-color: rgba(37, 211, 102, 0.5);
+    color: #c8f7d8;
+}
+
+/* Modal */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 4, 12, 0.82);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 200;
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.modal-card {
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+}
+
+/* Scanner */
+.scanner-box {
+    width: 100%;
+    min-height: 260px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    background: rgba(13, 8, 17, 0.85);
+    margin: 14px 0;
+}
+
+.scan-result-card {
+    margin-top: 18px;
+    padding: 22px;
+    border-radius: 16px;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    background: rgba(18, 11, 26, 0.9);
+    text-align: center;
+}
+
+.scan-result-card--invalid {
+    border-color: rgba(255, 107, 107, 0.65);
+    background: rgba(65, 16, 22, 0.72);
+}
+
+.scan-result-card--valid {
+    border-color: rgba(37, 211, 102, 0.55);
+}
+
+.decision-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+@media (max-width: 460px) {
+    .decision-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+.hidden {
+    display: none !important;
+}
