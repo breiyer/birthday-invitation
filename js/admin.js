@@ -226,7 +226,11 @@
      */
     function buildWhatsAppShareUrl(invite, url) {
         const cupoTxt = `${invite.cupo} ${invite.cupo === 1 ? 'cupo asignado' : 'cupos asignados'}`;
-        const msg = `¡Hola ${invite.full_name}! Te comparto con mucha ilusión la invitación digital a los XV años de Givana Naiad (19 de Diciembre de 2026, 8:00 PM). Tienes ${cupoTxt}. Ingresa aquí para ver tu Pase QR y confirmar tu asistencia antes del 13 de diciembre: ${url}`;
+        const msg =
+            `¡Hola ${invite.full_name}! Te comparto con mucha ilusión la invitación digital a los XV años de Givana Naiad (19 de diciembre de 2026, 8:00 PM). ` +
+            `Tienes ${cupoTxt}.\n\n` +
+            `*Fecha límite para confirmar asistencia:* hasta el 13 de diciembre de 2026.\n\n` +
+            `Ingresa aquí para ver tu Pase QR y confirmar tu asistencia: ${url}`;
         return `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
     }
 
