@@ -9,10 +9,11 @@
 
     const CONFIG = {
         eventDate: '2026-12-19T20:00:00-05:00',
-        lanternCount: 14,
+        lanternCount: 12,
         starCount: 80,
         fairyLightCount: 18,
         petalCount: 16,
+        butterflyCount: 10,
         particleCount: 24,
         revealThreshold: 0.15,
         parallaxSpeed: 0.3
@@ -39,6 +40,7 @@
         generateStars();
         generateFairyLights();
         generatePetals();
+        generateButterflies();
         generateLanterns();
         generateParticles();
         initMusicPlayer();
@@ -240,6 +242,29 @@
                 transform: scale(${scale});
             `;
             container.appendChild(petal);
+        }
+    }
+
+    function generateButterflies() {
+        const container = document.getElementById('butterfliesContainer');
+        if (!container) return;
+
+        const symbolIds = ['butterfly-gold-pink-svg', 'butterfly-beige-emerald-svg'];
+
+        for (let i = 0; i < CONFIG.butterflyCount; i++) {
+            const wrap = document.createElement('div');
+            wrap.className = 'butterfly';
+            const scale = 0.72 + Math.random() * 0.58;
+            const sym = symbolIds[i % symbolIds.length];
+            wrap.style.cssText = `
+                left: ${5 + Math.random() * 90}%;
+                --bf-dur: ${13 + Math.random() * 9}s;
+                --bf-delay: ${Math.random() * 11}s;
+                --bf-flap: ${0.45 + Math.random() * 0.35}s;
+                transform: scale(${scale});
+            `;
+            wrap.innerHTML = `<svg viewBox="0 0 100 88" aria-hidden="true"><use href="#${sym}"/></svg>`;
+            container.appendChild(wrap);
         }
     }
 
@@ -582,7 +607,7 @@
             text: payload,
             width: 190,
             height: 190,
-            colorDark: '#120b14',
+            colorDark: '#061a14',
             colorLight: '#ffffff',
             correctLevel: window.QRCode.CorrectLevel.H
         });
@@ -604,10 +629,10 @@
         cardCanvas.height = 820;
         const ctx = cardCanvas.getContext('2d');
 
-        // Background
+        // Background (Emerald gradient)
         const grad = ctx.createLinearGradient(0, 0, 0, 820);
-        grad.addColorStop(0, '#1a0f2e');
-        grad.addColorStop(1, '#0d0811');
+        grad.addColorStop(0, '#0b3327');
+        grad.addColorStop(1, '#061a14');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 640, 820);
 
@@ -622,13 +647,13 @@
         ctx.font = 'bold 34px Georgia, serif';
         ctx.fillText('Mis XV Años — Givana Naiad', 320, 95);
 
-        ctx.fillStyle = '#e6e6fa';
+        ctx.fillStyle = '#e8dcc4';
         ctx.font = '20px sans-serif';
         ctx.fillText('19 de Diciembre, 2026 • 8:00 PM', 320, 132);
         ctx.fillText('AURA | Patio de Eventos', 320, 162);
 
         // Guest info
-        ctx.fillStyle = '#fdf8f5';
+        ctx.fillStyle = '#faf4e8';
         ctx.font = 'bold 28px Georgia, serif';
         ctx.fillText(inv.full_name, 320, 225);
 
@@ -641,10 +666,10 @@
         ctx.fillRect(145, 305, 350, 350);
         ctx.drawImage(source, 170, 330, 300, 300);
 
-        ctx.fillStyle = '#c0b0cc';
+        ctx.fillStyle = '#dfd3bd';
         ctx.font = '18px sans-serif';
         ctx.fillText('Presenta este código QR en la entrada del evento', 320, 710);
-        ctx.fillStyle = '#8a7a96';
+        ctx.fillStyle = '#a8bbae';
         ctx.font = '14px monospace';
         ctx.fillText(`REF: ${inv.token}`, 320, 750);
 

@@ -533,15 +533,15 @@
     width: 12px;
     height: 16px;
     border-radius: 65% 35% 70% 30% / 55% 45% 55% 45%;
-    background: linear-gradient(135deg, rgba(232, 180, 200, 0.75), rgba(201, 160, 220, 0.55));
-    box-shadow: 0 0 8px rgba(201, 160, 220, 0.25);
+    background: linear-gradient(135deg, rgba(240, 184, 200, 0.78), rgba(232, 220, 196, 0.65));
+    box-shadow: 0 0 8px rgba(240, 184, 200, 0.28);
     opacity: 0;
     animation: petalDrift var(--pt-dur, 14s) var(--pt-delay, 0s) linear infinite;
     will-change: transform, opacity;
 }
 
 .petal:nth-child(3n) {
-    background: linear-gradient(135deg, rgba(253, 248, 245, 0.7), rgba(232, 180, 200, 0.5));
+    background: linear-gradient(135deg, rgba(250, 244, 232, 0.78), rgba(240, 184, 200, 0.52));
 }
 
 @keyframes petalDrift {
@@ -566,6 +566,84 @@
 }
 
 
+/* ——— FLOATING BUTTERFLIES ——— */
+.butterflies-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+}
+
+.butterfly {
+    position: absolute;
+    bottom: -60px;
+    width: 34px;
+    height: 28px;
+    opacity: 0;
+    filter: drop-shadow(0 3px 8px rgba(212, 175, 55, 0.32));
+    animation: butterflyDrift var(--bf-dur, 16s) var(--bf-delay, 0s) ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.butterfly svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.butterfly .butterfly-wing-left {
+    transform-origin: 50px 44px;
+    animation: wingFlapLeft var(--bf-flap, 0.65s) ease-in-out infinite alternate;
+}
+
+.butterfly .butterfly-wing-right {
+    transform-origin: 50px 44px;
+    animation: wingFlapRight var(--bf-flap, 0.65s) ease-in-out infinite alternate;
+}
+
+@keyframes wingFlapLeft {
+    0%   { transform: scaleX(1) skewY(0deg); }
+    100% { transform: scaleX(0.32) skewY(8deg); }
+}
+
+@keyframes wingFlapRight {
+    0%   { transform: scaleX(1) skewY(0deg); }
+    100% { transform: scaleX(0.32) skewY(-8deg); }
+}
+
+@keyframes butterflyHover {
+    0%   { transform: translateY(0) rotate(-10deg); }
+    50%  { transform: translateY(-9px) rotate(6deg); }
+    100% { transform: translateY(-3px) rotate(-6deg); }
+}
+
+@keyframes butterflyDrift {
+    0% {
+        transform: translateY(0) translateX(0) rotate(-12deg) scale(0.75);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.85;
+    }
+    30% {
+        transform: translateY(-30vh) translateX(45px) rotate(14deg) scale(0.95);
+    }
+    55% {
+        transform: translateY(-58vh) translateX(-30px) rotate(-18deg) scale(1);
+        opacity: 0.8;
+    }
+    80% {
+        transform: translateY(-86vh) translateX(38px) rotate(12deg) scale(0.9);
+        opacity: 0.6;
+    }
+    100% {
+        transform: translateY(-115vh) translateX(-15px) rotate(-8deg) scale(0.8);
+        opacity: 0;
+    }
+}
+
+
 /* ——— REDUCED MOTION ——— */
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -576,7 +654,7 @@
         transition-duration: 0.01ms !important;
     }
 
-    .lantern, .star, .particle, .fairy-light, .petal {
+    .lantern, .star, .particle, .fairy-light, .petal, .butterfly {
         display: none;
     }
 
