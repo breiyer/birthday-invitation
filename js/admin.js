@@ -41,7 +41,11 @@
 
         document.getElementById('btnCopyCreatedUrl')?.addEventListener('click', () => {
             const url = document.getElementById('createdUrlInput')?.value;
-            if (url) copyText(url, document.getElementById('btnCopyCreatedUrl'));
+            if (!url) return;
+            const text = state.lastCreatedInvite
+                ? buildInvitationMessage(state.lastCreatedInvite, url)
+                : url;
+            copyText(text, document.getElementById('btnCopyCreatedUrl'));
         });
 
         document.getElementById('btnViewCreatedQr')?.addEventListener('click', () => {
@@ -222,16 +226,20 @@
     }
 
     /**
-     * Genera mensaje limpio en texto plano (sin emojis Unicode problemáticos en wa.me).
+     * Genera el mensaje limpio compartido entre WhatsApp y el botón de copiar invitación.
      */
-    function buildWhatsAppShareUrl(invite, url) {
+    function buildInvitationMessage(invite, url) {
         const cupoTxt = `${invite.cupo} ${invite.cupo === 1 ? 'cupo asignado' : 'cupos asignados'}`;
-        const msg =
+        return (
             `¡Hola ${invite.full_name}! Te comparto con mucha ilusión la invitación digital a los XV años de Givana Naiad (19 de diciembre de 2026, 8:00 PM). ` +
             `Tienes ${cupoTxt}.\n\n` +
             `*Fecha límite para confirmar asistencia:* hasta el 13 de diciembre de 2026.\n\n` +
-            `Ingresa aquí para ver tu Pase QR y confirmar tu asistencia: ${url}`;
-        return `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+            `Ingresa aquí para ver tu Pase QR y confirmar tu asistencia: ${url}`
+        );
+    }
+
+    function buildWhatsAppShareUrl(invite, url) {
+        return `https://api.whatsapp.com/send?text=${encodeURIComponent(buildInvitationMessage(invite, url))}`;
     }
 
     function showCreatedBanner(invite, wasEdit) {
@@ -332,7 +340,7 @@
                     </div>
                 </div>
                 <div class="p-btn-group">
-                    <button type="button" class="p-btn p-btn--primary p-btn--sm act-copy">Copiar URL</button>
+                    <button type="button" class="p-btn p-btn--primary p-btn--sm act-copy">Copiar invitación</button>
                     <a href="${waHref}" target="_blank" rel="noopener" class="p-btn p-btn--success p-btn--sm">WhatsApp</a>
                     <button type="button" class="p-btn p-btn--sm act-qr">Ver QR</button>
                     <button type="button" class="p-btn p-btn--sm act-edit">Editar</button>
@@ -341,7 +349,7 @@
                 </div>
             `;
 
-            item.querySelector('.act-copy').addEventListener('click', (e) => copyText(url, e.currentTarget));
+            item.querySelector('.act-copy').addEventListener('click', (e) => copyText(buildInvitationMessage(inv, url), e.currentTarget));
             item.querySelector('.act-qr').addEventListener('click', () => openQrModal(inv));
             item.querySelector('.act-edit').addEventListener('click', () => startEditInvite(inv));
             item.querySelector('.act-del').addEventListener('click', () => deleteInvite(inv));
@@ -410,7 +418,7 @@
         }
 
         const copyBtn = document.getElementById('btnModalCopyUrl');
-        copyBtn.onclick = () => copyText(url, copyBtn);
+        copyBtn.onclick = () => copyText(buildInvitationMessage(invite, url), copyBtn);
 
         modal.classList.add('open');
     }
